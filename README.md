@@ -25,7 +25,7 @@ All metrics below trace directly to [`results/vault_final_audit3_results.json`](
 | **`H3`** ($R_{4/3}$ Separation on `r170`) | `X/r170` & `Z/r170` (`B=200` shot bootstrap): `D1 > 0.55`, `B2_quads < 0.45`, `diff CI_lo > 0.20` | **`PASS`**: `X/r170` `0.7628` vs `0.2504` (`CI [0.4918, 0.5348]`); `Z/r170` `0.7629` vs `0.2165` (`CI [0.5237, 0.5671]`) | Scoped to `1` pre-named round (`r170`), `25` `D1` vs `9` enclosing `B2_df` quads on `7` data qubits, shot-cluster bootstrap |
 | **`H4`** (Top-10 `Class II` & Hotspots) | Frozen `DEV r50` top-10 `Class II` + stabs `0` & `26` (`crit48 = 10.752`, `>= 8/10` runs) | **`PASS`**: Top-10 `10/10` same-sign & `10/10` Bonf sig on `10/10` runs; `stab 0` `10/10` (`A4 10/10`); `stab 26` `9/10` (`Z/r170 9.95 < 10.752`, `A4 6/10`) | Stabs `13` (`6/10`) & `14` (`8/10`) and `RL_DEM` `Z` asymmetry (`4/10` same-sign) are descriptive no-claim context |
 
-### Post-Confirmatory External OOD Transfer (`Extended Data Fig. 2`)
+### Post-Confirmatory External OOD Transfer (`Figure 5`)
 
 Authorized separately by the PI after `AUDIT 3` closed (`splits/EXTERNAL_OOD_PREREG.md`, `dc05636` -> `scripts/run_external_ood_transfer.py`, `30fb235`) without altering any of the 21 locked files:
 

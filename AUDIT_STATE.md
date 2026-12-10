@@ -19,7 +19,7 @@
 
 ---
 
-## Post-`AUDIT 3` PI-Authorized External OOD Transfer (`Extended Data Fig. 2`)
+## Post-`AUDIT 3` PI-Authorized External OOD Transfer (`Figure 5`)
 
 - **Authorization & Separation:** Explicitly authorized by PI (O.J.R.) on 2026-12-10 strictly **after** `AUDIT 3` closed and **strictly separate** from the `AUDIT 3` confirmatory ledger (`21/21` locked confirmatory digests unchanged). Clarifies `[T12-S18](e)` two-tier scope: primary confirmatory claims stay Willow 105Q-only; external OOD cohorts test zero-tuning generalization while `72Q` surface-code sets and `obs_flips*` remain sealed.
 - **Pre-Registration & One-Shot Execution:** [`splits/EXTERNAL_OOD_PREREG.md`](splits/EXTERNAL_OOD_PREREG.md) (`dc05636`, committed before downloading any `.b8` bytes) → [`scripts/run_external_ood_transfer.py`](scripts/run_external_ood_transfer.py) → [`results/external_ood_transfer_results.json`](results/external_ood_transfer_results.json) (`30fb235`, exact `0`-diff C99 parity check).
@@ -42,7 +42,7 @@ These rules bind all Mode C drafting (`M1`–`M7`), figures, and package summari
 ## Mode C Pipeline Tracker (`docs/MANUSCRIPT_PROTOCOL.md`)
 
 - **M1** (Reference seed, outline, abstract `FIGURE_SPEC.md` §1): **Complete** (`manuscript/references_seed.md`, `manuscript/outline.md`, `manuscript/FIGURE_SPEC.md`, `manuscript/MANUSCRIPT_CHECKLIST.md`)
-- **M2** (Claude Opus figures + mandatory `edfig1_governance`): **Complete** (`figures/fig1`–`fig4`, `figures/edfig1_governance`, `scripts/plot_*.py`, `manuscript/FIGURE_SPEC.md` §2; integrity `21/21 PASS`; **re-gen round complete** (`figures/edfig2_external_ood` new, `figures/edfig1_governance` OOD sync, Figs 1–4 unchanged; `FIGURE_SPEC.md` §2))
+- **M2** (Claude Opus figures + mandatory `edfig1_governance`): **Complete** (`figures/fig1`–`fig4`, `figures/edfig1_governance`, `scripts/plot_*.py`, `manuscript/FIGURE_SPEC.md` §2; integrity `21/21 PASS`; **re-gen round complete**; promoting `edfig2_external_ood` → Main `Figure 5` (`figures/fig5_external_ood.{pdf,png}`) queued in `M5`)
 - **M3** (Full manuscript draft + Methods §4.1 + post-`AUDIT 3` OOD integration): **Complete** (`manuscript/draft.md`, ultra-brief single-paragraph §4.1 + `Extended Data Note 1`, `Tables 1–3`, `Supplementary Tables S1–S7`)
 - **M4** (Independent big-picture sense check): **Complete (Round 1 + Round 2)** (`manuscript/review_m4_neon.md`, `manuscript/review_m4_neon_round2.md`; all findings integrated into `manuscript/draft.md` & `manuscript/FIGURE_SPEC.md`)
 - **M5** (Editorial & visual back-and-forth): *Ready / Next (Claude Opus sparring + M5 triage)*
