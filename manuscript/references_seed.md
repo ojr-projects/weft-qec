@@ -8,12 +8,12 @@
 ## A. Quantum Error Correction Hardware & Datasets
 
 1. **`GoogleQuantumAI2025_Willow`** — Google Quantum AI and Collaborators (2025). Quantum error correction below the surface code threshold. *Nature*, 638, 920–926. DOI: `10.1038/s41586-024-08449-y`. Open-access dataset archive: Zenodo `10.5281/zenodo.13273331`.
-   - **Manuscript Role:** Primary experimental cohort (`google_105Q_surface_code_d3_d5_d7.zip` patches `d7_at_q6_7` and `d5_at_q4_7`, `X` and `Z` memory bases across cycle-count runs `r50`–`r250`), providing real hardware `.b8` syndrome logs, ideal Stim circuits, and `SI1000` / `RL` detector error models. Per `[T12-S18](e)`, all empirical findings are explicitly scoped to this single device and these two patches (`72Q` and `repetition` archives remain sealed and untested).
-   - **Access / M6 Triage:** Open access (*Nature* open-access / PMC + Zenodo `13273331` metadata and `105Q` files verified).
+   - **Manuscript Role:** Primary experimental cohort (`google_105Q_surface_code_d3_d5_d7.zip` patches `d7_at_q6_7` and `d5_at_q4_7`, `X` and `Z` memory bases across cycle-count runs `r50`–`r250`), providing real hardware `.b8` syndrome logs, ideal Stim circuits, and `SI1000` / `RL` detector error models. Confirmatory claims (`AUDIT 1`–`AUDIT 3`) remain scoped strictly to this single 105-qubit chip and two patches (`[T12-S18](e)`); subsequently, under separate PI authorization (2026-12-10, `splits/EXTERNAL_OOD_PREREG.md`), `google_72Q_repetition_code_d29.zip` (`X`/`Z` × `sample_{00,50}`) was evaluated in a post-confirmatory zero-tuning OOD transfer (`Extended Data Fig. 2`), while `72Q` surface-code archives (`set1`, `set2`) and all `obs_flips*` files remain permanently sealed.
+   - **Access / M6 Triage:** Open access (*Nature* open-access / PMC + Zenodo `13273331` metadata, `105Q`, and `72Q` repetition files verified).
 
 2. **`GoogleQuantumAI2023_Sycamore`** — Google Quantum AI (2023). Suppressing quantum errors by scaling a surface code logical qubit. *Nature*, 614, 676–681. DOI: `10.1038/s41586-022-05434-1` (dataset Zenodo `10.5281/zenodo.6804040`).
-   - **Manuscript Role:** Introduction and Discussion background establishing distance-3 vs distance-5 surface-code syndrome logging and correlated-noise context on superconducting hardware. (`zenodo.6804040` data were never downloaded or tested and remain permanently sealed.)
-   - **Access / M6 Triage:** Open access / PMC check at `M6`; background context citation.
+   - **Manuscript Role:** Introduction and Discussion background plus PI-authorized post-`AUDIT 3` zero-tuning external OOD transfer (`google_qec3v5_experiment_data.zip`, `surface_code_b{X,Z}_d5_r{17..25}_center_5_5`; `splits/EXTERNAL_OOD_PREREG.md`, `Extended Data Fig. 2`). Remained 100% sealed throughout `AUDIT 1`–`AUDIT 3`; all `obs_flips*` files remain permanently sealed.
+   - **Access / M6 Triage:** Open access / PMC check at `M6`; Zenodo `6804040` `d=5` headers/files verified.
 
 3. **`GoogleQuantumAI2021_Repetition`** — Google Quantum AI (2021). Exponential suppression of bit or phase errors with cyclic error correction. *Nature*, 595, 383–387. DOI: `10.1038/s41586-021-03588-y`.
    - **Manuscript Role:** Introduction background on cyclic stabilizer measurements, leakage accumulation, and correlated error floors in superconducting QEC arrays.

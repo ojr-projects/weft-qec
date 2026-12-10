@@ -26,6 +26,7 @@
 - [x] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
   - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, methodological/experimental payoff, ultra-brief Methods §4.1 + complete `Extended Data Note 1` separation, and §2.2 prose/table/terminology compliance (`manuscript/review_m4_neon.md`).
   - Substantive structural fixes integrated.
+  - *Post-OOD Follow-Up (`dc05636` -> `30fb235`):* Sycamore `d=5` + Willow 72Q `d=29` zero-tuning external OOD transfer integrated across `FIGURE_SPEC.md`, `draft.md`, `references_seed.md`, `AUDIT_STATE.md`, and `README.md`. Queued next: Claude Opus figure re-gen round (`Extended Data Fig. 2`, `ED Fig. 1` OOD sync, optional `Fig. 2` enrichment) followed by a **fresh clean-context M4 big-picture narrative review** over the full updated manuscript + figures before `M5`.
 - [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
   - Fable/Opus audits sense, meaning, rigor, and visual alignment (re-checking that no **inner-mechanism nuance or remaining verified finding** lacks visual representation); fixes/refines images (including `edfig1_governance` if final tallies or wording shift); proposes narrative adjustments if needed (`manuscript/review_m5_opus.md`).
   - **Neon Salt-Grain & Scope Filter:** Every steer triaged for fussiness/scope creep first (`manuscript/m5_triage.md`) — substantive improvements adopted, low-value pedantry pushed back transparently or flagged to O.J.R.

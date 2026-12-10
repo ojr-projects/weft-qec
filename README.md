@@ -16,7 +16,7 @@
 
 ## Confirmatory Summary (`VAULT_FINAL` `r170..r250`, Route 1)
 
-All metrics below trace directly to [`results/vault_final_audit3_results.json`](results/vault_final_audit3_results.json) (`overall_go = True` for `{H1, H3, H4}`), governed by the binding scope in `[T12-S18]` ([`docs/audit/AUDIT_LOG_UPSTREAM_TRACK12.md`](docs/audit/AUDIT_LOG_UPSTREAM_TRACK12.md)). Evaluation covers one device and dataset (`google_105Q_surface_code_d3_d5_d7.zip`, patches `d7_at_q6_7` and `d5_at_q4_7` from `10.5281/zenodo.13273331`); `72Q`, Sycamore `6804040`, `repetition`, and `obs_flips_*` were never tested and remain permanently sealed.
+All metrics below trace directly to [`results/vault_final_audit3_results.json`](results/vault_final_audit3_results.json) (`overall_go = True` for `{H1, H3, H4}`), governed by the binding scope in `[T12-S18]` ([`docs/audit/AUDIT_LOG_UPSTREAM_TRACK12.md`](docs/audit/AUDIT_LOG_UPSTREAM_TRACK12.md)). Primary confirmatory evaluation covers one device and dataset (`google_105Q_surface_code_d3_d5_d7.zip`, patches `d7_at_q6_7` and `d5_at_q4_7` from `10.5281/zenodo.13273331`); `72Q` surface-code archives (`set1`, `set2`) and all `obs_flips_*` files remain 100% permanently sealed (`0` files).
 
 | Hypothesis | Scope & Pre-Registered Target | Confirmed `VAULT_FINAL` Result (`r170..r250`) | Key Scope & Caveat (`T12-S18`) |
 |---|---|---|---|
@@ -24,6 +24,16 @@ All metrics below trace directly to [`results/vault_final_audit3_results.json`](
 | **`H2`** (Cross-Basis `X` vs `Z` Pearson `r >= 0.90`) | Withdrawn post-`VAL_DEV`; logged descriptively only | **`WITHDRAWN / FAILED`**: Failed `0.90` on `d7 B1 Class I` in `3/4` `VAL_DEV` rounds (`r90, r130, r150`) and recurred in `4/5` `VAULT_FINAL` rounds (`r190..r250`: `0.7634, 0.7308, 0.5326, 0.4791`) | Individual Class I weights are unstable between `d7` acquisitions; post-hoc `E48` localization (`594`, `668`, cluster `28/34/35/38`) is descriptive observation only |
 | **`H3`** ($R_{4/3}$ Separation on `r170`) | `X/r170` & `Z/r170` (`B=200` shot bootstrap): `D1 > 0.55`, `B2_quads < 0.45`, `diff CI_lo > 0.20` | **`PASS`**: `X/r170` `0.7628` vs `0.2504` (`CI [0.4918, 0.5348]`); `Z/r170` `0.7629` vs `0.2165` (`CI [0.5237, 0.5671]`) | Scoped to `1` pre-named round (`r170`), `25` `D1` vs `9` enclosing `B2_df` quads on `7` data qubits, shot-cluster bootstrap |
 | **`H4`** (Top-10 `Class II` & Hotspots) | Frozen `DEV r50` top-10 `Class II` + stabs `0` & `26` (`crit48 = 10.752`, `>= 8/10` runs) | **`PASS`**: Top-10 `10/10` same-sign & `10/10` Bonf sig on `10/10` runs; `stab 0` `10/10` (`A4 10/10`); `stab 26` `9/10` (`Z/r170 9.95 < 10.752`, `A4 6/10`) | Stabs `13` (`6/10`) & `14` (`8/10`) and `RL_DEM` `Z` asymmetry (`4/10` same-sign) are descriptive no-claim context |
+
+### Post-Confirmatory External OOD Transfer (`Extended Data Fig. 2`)
+
+Authorized separately by the PI after `AUDIT 3` closed (`splits/EXTERNAL_OOD_PREREG.md`, `dc05636` -> `scripts/run_external_ood_transfer.py`, `30fb235`) without altering any of the 21 locked files:
+
+| Cohort & Slice | Scope & Scale | Verified External Transfer Result (`CANONICAL_CONFIG`, Zero Retuning) |
+|---|---|---|
+| **Sycamore 2023 `d=5` Surface Code** (`zenodo.6804040`) | `10` runs (`X`/`Z` × `r17..r25`), `50k` shots, `24` bulk stabilizers, `2,000` controls | `strat_1s_w0 mean=1.0338` (`5.10%` body, `0/2,000` Bonf hits) vs `strat_dmw_w0 1.1675` (`7.00%`); burst-sparse (`shot > 2x med <= 0.00082`); `A1` `100%` pos (`med w_hat=0.003894`, `22–24/24` sig, max `830.2`) |
+| **Willow 72Q `d=29` Repetition Code** (`W=249`, `zenodo.13273331`) | `4` runs (`X`/`Z` × `sample_{00,50}`), `100k` shots × `1,000` cycles = `24.9M` windows/run, `800` controls | `strat_1s_w0 mean=1.0614` (`5.50%`, `0/800` hits) vs `strat_dmw_w0 1.1304` (`6.25%`); transient 4r spikes `<= 0.006%`; `A1` drops ~10× (`med 0.000360`, `28/28` sig up to `33,043.5`), local signals reach `35,810.3` (>3,000× control max) |
+| **Willow 72Q Sparse `W=1` Slice** | Cycle `500` single window (`100k` indep. shots/run), `800` controls | `strat_1s_w0` holds `0/800` hits (`max 11.780`), whereas `pooled_dmw_w0` leaks `2/800` full-scan Bonf hits (`max 22.559`) and `strat_dmw_w0` collapses (`mean 0.7416`, `1.75%` body) |
 
 ---
 
