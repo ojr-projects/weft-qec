@@ -1,6 +1,6 @@
 # `weft-qec` — Audit & Release State
 
-- **Current Phase:** **`MODE C — M3+OOD INTEGRATED, OPUS FIGURE RE-GEN COMPLETE -> READY FOR FRESH M4 REVIEW` (`AUDIT 3 VERIFIED` for `{H1, H3, H4}` + post-`AUDIT 3` OOD transfer)**
+- **Current Phase:** **`MODE C — ROUND-2 M4 REVIEW COMPLETE & INTEGRATED -> READY FOR M5 SPARRING` (`AUDIT 3 VERIFIED` for `{H1, H3, H4}` + post-`AUDIT 3` OOD transfer)**
 - **Upstream Lineage:** Promoted from [`ojr-projects/weft-hillclimb`](https://github.com/ojr-projects/weft-hillclimb) Track `12_weft_qec` (`WEFT-QEC`) at commit `15e04c8` (`AUDIT 3 VERIFIED` at `a92e7de`).
 - **Vault Status:** `DEV` (`r01..r70`, open during `SANDBOX`), `VAL_DEV` (`r90..r150`, spent at `AUDIT 2`), **`VAULT_FINAL` (`r170..r250`, spent in one-shot `AUDIT 3` execution — NO FURTHER CONFIRMATORY USE)**. Throughout the entire closed `AUDIT 1`–`AUDIT 3` confirmatory ledger, **`72Q`, Sycamore `6804040`, `repetition`, and `obs_flips_{predicted,actual}.b8` remained 100% sealed (`0` files)**. On 2026-12-10, under separate PI authorization (`splits/EXTERNAL_OOD_PREREG.md`, `dc05636`), a zero-tuning post-confirmatory OOD check ran once (`30fb235`) on Sycamore `d=5` (`6804040`) and Willow 72Q `d=29` repetition (`13273331`) strictly outside the closed `AUDIT 3` ledger (raw downloads cached in `/tmp/` only); **`72Q` surface-code archives (`set1`, `set2`) and all `obs_flips*` files remain 100% permanently sealed (`0` files)** and `verify_promotion_integrity.py` remains `21/21` PASS.
 
@@ -23,7 +23,7 @@
 
 - **Authorization & Separation:** Explicitly authorized by PI (O.J.R.) on 2026-12-10 strictly **after** `AUDIT 3` closed and **strictly separate** from the `AUDIT 3` confirmatory ledger (`21/21` locked confirmatory digests unchanged). Clarifies `[T12-S18](e)` two-tier scope: primary confirmatory claims stay Willow 105Q-only; external OOD cohorts test zero-tuning generalization while `72Q` surface-code sets and `obs_flips*` remain sealed.
 - **Pre-Registration & One-Shot Execution:** [`splits/EXTERNAL_OOD_PREREG.md`](splits/EXTERNAL_OOD_PREREG.md) (`dc05636`, committed before downloading any `.b8` bytes) → [`scripts/run_external_ood_transfer.py`](scripts/run_external_ood_transfer.py) → [`results/external_ood_transfer_results.json`](results/external_ood_transfer_results.json) (`30fb235`, exact `0`-diff C99 parity check).
-- **Verified Summary:** Sycamore `d=5` (`10` runs, `2,000` controls): `strat_1s_w0 mean=1.0338`, `5.10%` body, `0/2,000` hits; `strat_dmw_w0 mean=1.1675`, `7.00%`; `A1` `100%` positive (`med w_hat=0.003894`, `22–24/24` sig). Willow 72Q `d=29` rep (`4` runs, `W=249` = `24.9M` windows/run, `800` controls): `strat_1s_w0 mean=1.0614`, `5.50%`, `0/800` hits; sparse `W=1` (`100k` indep. shots): `pooled_dmw_w0` leaks `2/800` Bonf hits (`max 22.559`) and `strat_dmw_w0` collapses (`0.7416`) while `strat_1s_w0` holds `0/800` (`max 11.780`); `A1` drops ~10× (`med 0.000360`, `28/28` sig up to `33,043.5`), local signals reach `35,810.3` (>3,000× control max). Both cohorts remain shot-level burst-sparse (`frac_gt_2x_med < 0.005`).
+- **Verified Summary:** Sycamore `d=5` (`10` runs, `2,000` controls): `strat_1s_w0 mean=1.0338`, `5.10%` body, `0/2,000` hits; `strat_dmw_w0 mean=1.1675`, `7.00%`; `A1` `100%` positive (`med w_hat=0.003894`, `22–24/24` sig). Willow 72Q `d=29` rep (`4` runs, `W=249` = `24.9M` windows/run, `800` controls): `strat_1s_w0 mean=1.0614`, `5.50%`, `0/800` hits; sparse `W=1` (`100k` indep. shots): `pooled_dmw_w0` leaks `2/800` Bonf hits (`max 22.559`) and `strat_dmw_w0` collapses (`0.7416`) while `strat_1s_w0` holds `0/800` (`max 11.780`); `A1` drops ~10× (`med 0.000360`, `28/28` sig across `594.8–33,043.5`, per-run maxima `23,705.4–33,043.5`), local signals reach `35,810.3` (>3,000× control max). Both cohorts remain shot-level burst-sparse (`frac_gt_2x_med < 0.005`).
 
 ---
 
@@ -44,8 +44,8 @@ These rules bind all Mode C drafting (`M1`–`M7`), figures, and package summari
 - **M1** (Reference seed, outline, abstract `FIGURE_SPEC.md` §1): **Complete** (`manuscript/references_seed.md`, `manuscript/outline.md`, `manuscript/FIGURE_SPEC.md`, `manuscript/MANUSCRIPT_CHECKLIST.md`)
 - **M2** (Claude Opus figures + mandatory `edfig1_governance`): **Complete** (`figures/fig1`–`fig4`, `figures/edfig1_governance`, `scripts/plot_*.py`, `manuscript/FIGURE_SPEC.md` §2; integrity `21/21 PASS`; **re-gen round complete** (`figures/edfig2_external_ood` new, `figures/edfig1_governance` OOD sync, Figs 1–4 unchanged; `FIGURE_SPEC.md` §2))
 - **M3** (Full manuscript draft + Methods §4.1 + post-`AUDIT 3` OOD integration): **Complete** (`manuscript/draft.md`, ultra-brief single-paragraph §4.1 + `Extended Data Note 1`, `Tables 1–3`, `Supplementary Tables S1–S7`)
-- **M4** (Independent big-picture sense check): **Initial M4 complete** (`manuscript/review_m4_neon.md`; all 18 findings integrated); *fresh full-narrative M4 review queued after Opus figure re-gen*
-- **M5** (Editorial & visual back-and-forth): *Opus figure re-gen round next -> fresh M4 review -> M5 sparring*
+- **M4** (Independent big-picture sense check): **Complete (Round 1 + Round 2)** (`manuscript/review_m4_neon.md`, `manuscript/review_m4_neon_round2.md`; all findings integrated into `manuscript/draft.md` & `manuscript/FIGURE_SPEC.md`)
+- **M5** (Editorial & visual back-and-forth): *Ready / Next (Claude Opus sparring + M5 triage)*
 - **M6** (Dual independent reference verification): *Pending*
 - **M6.5** (Single-PDF typesetting & layout audit): *Pending*
 - **M7** (O.J.R. deep read & release / Zenodo DOI): *Pending*
