@@ -228,3 +228,6 @@ data/raw/
 data/processed/
 scratch/
 !results/*.json
+
+# M6.5 tectonic build directory
+manuscript/build/

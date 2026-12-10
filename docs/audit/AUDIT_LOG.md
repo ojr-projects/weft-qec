@@ -25,3 +25,15 @@
 - **Content:** per-panel `a)` paragraphs on all six figures including ED Fig. 1 (margin letters a–d added to the diagram); Fig. 5 title adopted from `manuscript/m5_triage.md`; process words removed from Figs 1–5 legends and panel subtitles; `[T12-S18]` literals and scopes unchanged (H2 3/4 validation + 4/5 final test, post hoc localisation, 10.752, H1 burst-free calibration framing and 1.60 inflation bound).
 - **Checks:** 0 code-token leaks on Figs 1–5; deterministic re-render; `figdata.assert_literals()` ok; `verify_promotion_integrity.py` 21/21, 0 sealed-vault filenames.
 
+---
+
+## M6.5-OPUS — Single-PDF typesetting & visual layout audit (2026-12-10, base `67af204`)
+
+- **Build:** `scripts/build_manuscript_pdf.py` (stdlib-only Markdown→LaTeX; `tectonic`/XeLaTeX, `SOURCE_DATE_EPOCH` fixed) → `manuscript/WEFT_QEC_manuscript.tex` + `.pdf`, 30 pages, byte-identical on rebuild.
+- **Gate inside the build:** Abstract structure and ≤275 words; no process tokens in Abstract or Results; no e-notation, raw underscores, US spellings (draft + figure-script strings), US dates or bold in body; citations in first-appearance order with doi.org links; monotonic table numbering; `Extended Data Note 1 |` header; no duplicate caption section.
+- **Typesetting:** automatic `\busyrowsep` on multi-line tables (all except S4); bold headers; `Table N | Title.` captions; NBSP ties on operators, units and cross-references; `preprintrefs` with unbreakable DOIs; `\fullpagefigurebanner{Extended Data}` above ED Fig. 1; ED Note 1 on one page; wide tables landscape (S2, S4, S7). 0 overfull boxes, 0 missing glyphs.
+- **Draft edits (`manuscript/draft.md`):** citation order in the Intro ([8], [11] dropped from the [5]/[6] sentence; both are cited later in order), date "10 December 2026", backticks removed from the Extended Data section, author name unquoted in C&DA.
+- **Figure edit:** ED Fig. 1 box label "Figure 5" → "Fig. 5".
+- **Template issues flagged, not edited:** `docs/templates/MANUSCRIPT_PREAMBLE.tex` names Latin Modern by family (`\setmainfont{Latin Modern Roman}`), which tectonic cannot resolve, and loads `amssymb` after `unicode-math` (`\eth` clash). The build script patches both at build time.
+- **Checks:** `verify_promotion_integrity.py` 21/21, 0 sealed-vault files.
+

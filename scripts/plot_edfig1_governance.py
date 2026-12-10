@@ -345,7 +345,7 @@ for (x, kind, txt), xx in zip(COMB, lx):
 XO = 169.4
 A.plot([XO, XO], [RAIL + 4.0, 108.5], color=INK, lw=0.8, ls=(0, (2.5, 1.5)), zorder=2)
 for y, txt in [(80, "PI authorises\nseparate check"), (97.5, f"one pass · {sum(OOD_N.values())} runs\n{OOD_RUN}"),
-               (106.5, "Figure 5")]:
+               (106.5, "Fig. 5")]:
     A.add_patch(FancyBboxPatch((XO - 8, y - 3.0), 16, 6.0, boxstyle="round,pad=0,rounding_size=0.8", fc="white",
                                ec=INK, lw=0.6, ls=(0, (2.5, 1.5)), zorder=3))
     A.text(XO, y, txt, ha="center", va="center", fontsize=F_TINY, zorder=4, linespacing=0.95)
