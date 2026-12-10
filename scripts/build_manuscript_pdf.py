@@ -379,19 +379,7 @@ def convert(md: str) -> tuple[str, dict]:
     title = lines[0][2:].strip()
     date = lines[3].strip()
     preamble = PREAMBLE.read_text().replace("__TITLE__", title)
-    # tectonic resolves fonts from its bundle by file name, not by fontconfig family name: same Latin Modern
-    # OpenType faces as the template's \setmainfont{Latin Modern Roman} etc., addressed by file.
-    preamble = (preamble
-                .replace(r"\setmainfont{Latin Modern Roman}",
-                         r"\setmainfont{lmroman10}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,"
-                         r"ItalicFont=*-italic,BoldItalicFont=*-bolditalic]")
-                .replace(r"\setmathfont{Latin Modern Math}", r"\setmathfont{latinmodern-math.otf}")
-                .replace(r"\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]",
-                         r"\setmonofont{lmmono10}[Extension=.otf,UprightFont=*-regular,ItalicFont=*-italic,"
-                         r"Scale=MatchLowercase]"))
-    # template bug: amssymb loaded after unicode-math redefines \eth etc. -> load amsmath first, drop amssymb
-    preamble = (preamble.replace("\\usepackage{amsmath,amssymb}\n", "")
-                .replace("\\usepackage{unicode-math}", "\\usepackage{amsmath}\n\\usepackage{unicode-math}"))
+    # Canonical template loads Latin Modern by OpenType filename and omits amssymb natively.
     assert "lmroman10" in preamble and "latinmodern-math" in preamble, "template font lines changed"
     out = [preamble,
            "\\usepackage{afterpage}\n\\setlength{\\LTpre}{10pt}\\setlength{\\LTpost}{4pt}\n"
