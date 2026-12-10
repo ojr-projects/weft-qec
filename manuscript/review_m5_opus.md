@@ -188,6 +188,35 @@ In the cycle-500 one-window-per-shot slice (4 runs × 200 controls), the four es
 
 ---
 
+## Addendum — protocol §2.3 landed mid-review (`1188385`)
+
+O.J.R.'s commit `1188385` added §2.3 (classic-LaTeX preprint, Motivation/Results/Conclusion abstract, process-free
+Abstract/Results, `a)`/`b)`/`c)` legend format). It landed while this review was running. This review was written
+against the earlier protocol, so these items are new:
+
+1. **Figure legends in all six composites:**
+   - Line 1 still says "Figure 5 |" and "Extended Data Fig. 1 |". §2.3.4 asks for "Fig. 5 |".
+   - The legends lead with banners ("What this shows.", "How to read this.", "What it does not show.") and
+     `a,`/`b,` labels.
+   - §2.3.4 wants one optional overview line, then a separate line starting with bold `a)` for each panel.
+   - The change is mechanical in `figstyle.Canvas` plus each script's `LEGEND`. I suggest one follow-up Opus pass
+     over Figs 1–5 and ED Fig. 1, not piecemeal edits.
+2. **Conflict to resolve:**
+   - This task's brief asked for "post-audit, descriptive" in the Figure 5 title and first legend sentence, and that
+     is what was built.
+   - §2.3.3 bans "post-audit" and "pre-registered" in Abstract and Results prose. It does not name figure legends,
+     but the spirit points the same way.
+   - Suggested scientific phrasing: "Fig. 5 | Zero-tuning transfer to two other Google processors (descriptive;
+     separate from the Willow 105-qubit results of Figs 2–4)". Keep "after the audits" in ED Fig. 1 and ED Note 1
+     only. O.J.R. to decide.
+3. **Draft, for Neon:**
+   - The Abstract needs restructuring to Motivation/Results/Conclusion at ≤ 275 words, with no Availability line.
+     P1-6 above becomes mandatory.
+   - §2.5 ¶1 ("Strictly after closing the three-tier confirmatory audit… pre-registered post-confirmatory cohorts")
+     and the Abstract's "In a separate post-audit…" must move to Methods §4.1/§4.2 and ED Note 1.
+   - The citation style changes to numbered `[1]`. An author block is needed.
+   - The P0 items above stand unchanged and are easier to fix inside that rewrite.
+
 ## `[T12-S18]` compliance (re-checked on `7943279` + this round)
 
 | Rule | Status |
