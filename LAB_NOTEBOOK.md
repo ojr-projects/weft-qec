@@ -273,3 +273,15 @@ OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3 PYTHONDONTWRITEBYTECO
 - **Upstream Source:** Promoted byte-identically from `ojr-projects/weft-hillclimb@15e04c8fdbc8981c95712128311c560c862ea27d` (`workspaces/tier2_lab/12_weft_qec/`, following **`AUDIT 3 VERIFIED`** for `{H1, H3, H4}` at `a92e7de`).
 - **Cryptographic Verification:** `python3 scripts/verify_promotion_integrity.py` passed **`21/21` SHA256 checks** across all locked `AUDIT 2` / `AUDIT 3` scripts, split protocols, preregistrations, lockfiles, `frozen_dev_manifest_v05.json`, confirmatory outputs/sidecars, `manuscript_plot_cache_raw_diagnostics.json`, and `docs/audit/AUDIT_LOG_UPSTREAM_TRACK12.md`, with **`0` sealed external-vault filenames** (`72Q`, `6804040`, `repetition`, `obs_flips_*`).
 - **Standalone Governance & Mode C Status:** Created `AGENTS.md`, `CLAUDE.md`, `AUDIT_STATE.md`, `README.md`, and `docs/audit/AUDIT_LOG.md` obeying all five `[T12-S18]` `[WORDING]` steers. Mode C `M1` creation (`manuscript/`) is paused per O.J.R. pending updated manuscript governance documents.
+
+
+---
+
+## Entry 015 — `2026-12-10` — Mode C Stage `M1` Complete (`MANUSCRIPT_PROTOCOL.md` `1c691fe`)
+
+- **Delivered `M1` Artifacts (`manuscript/`):**
+  - [`manuscript/MANUSCRIPT_CHECKLIST.md`](manuscript/MANUSCRIPT_CHECKLIST.md) (`M1` checked complete; `M2`–`M7` tracked).
+  - [`manuscript/references_seed.md`](manuscript/references_seed.md) (`18` verified citations across QEC datasets, DEM/Fourier/Walsh–Hadamard theory, burst/leakage physics, and statistical foundations, flagging `Wagner2022_SyndromePauli` for priority `M6` full-text check per `[T12-S18](e)`).
+  - [`manuscript/outline.md`](manuscript/outline.md) (structured abstract, §1–§4 narrative plan with ultra-brief ~1-paragraph Methods §4.1 lead-in + full `Extended Data Note 1`, Main Tables `1–2` & Supplementary Tables `S1–S6`, and all five `[T12-S18]` steers enforced).
+  - [`manuscript/FIGURE_SPEC.md`](manuscript/FIGURE_SPEC.md) (Section 1 only — abstract scientific purposes & verified JSON inputs for Main Figures 1–4, mandatory 44-run Willow shape-of-the-data panorama, mandatory real-data competitor-contrast plot framed under `[T12-S18](c)`, inner-mechanism & remaining-physics coverage checks, and mandatory `Extended Data Fig. 1` `edfig1_governance`; zero chart-type/layout/color prescriptions).
+- **Next Stage:** Hand off `manuscript/FIGURE_SPEC.md` §1 + `manuscript/outline.md` to **Claude Opus (`M2`)** to design, build, and visually audit `figures/fig1`–`fig4` and `figures/edfig1_governance`.
