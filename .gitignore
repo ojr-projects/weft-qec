@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# WEFT-QEC local data, scratch, OS files & confirmatory results
+.DS_Store
+data/raw/
+data/processed/
+scratch/
+!results/*.json
