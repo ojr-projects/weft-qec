@@ -62,51 +62,47 @@ SA = fd.cache()["shot_activity_and_strata_occupancy"]["runs"]
 REAL105 = [k for k in SA if not k.startswith("synthetic")]
 assert len(REAL105) == 6
 
+OVERVIEW = ("The same frozen analysis, with no settings changed, applied to public data from two other Google processors: "
+            "Sycamore (2023), a distance-5 surface-code chip whose median detection fraction is ~2.1× that of Willow "
+            "105-qubit (10 runs, 50,000 shots each), and Willow 72-qubit, a distance-29 repetition code (a 1D chain of "
+            "28 checks folded across the chip; 4 runs of 1,000 cycles, 100,000 shots and 24.9 million four-cycle "
+            "windows each). Neither chip had real bursts (a–c), so these data test calibration and transfer, not burst "
+            "protection, which rests only on the injection test of Fig. 2e.")
 LEGEND = [
-    ("What this shows.",
-     "A post-audit, descriptive check, kept strictly separate from the closed Willow 105-qubit confirmatory results of "
-     "Figs 2–4. After the three audits had closed, the finished, frozen analysis (no settings changed) was run once on "
-     "public data from two other Google processors, under a separate PI authorisation written down in advance "
-     "(pre-registered). Sycamore (2023) is an older, ~3× noisier distance-5 surface-code chip (10 runs, 50,000 "
-     "shots each). Willow 72-qubit is a distance-29 repetition code (a 1D chain of 28 checks folded across the chip), "
-     "run for 1,000 cycles (4 runs, 100,000 shots each, 24.9 million four-cycle windows per run). This is descriptive "
-     "transfer evidence; the audited confirmatory claims remain Willow 105-qubit only."),
-    ("a,", "How busy each chip is: the fraction of detectors that fire in a whole shot (each curve scaled to peak 1). "
-           "The grey band is the range of run medians on the Willow 105-qubit data of the main figures. Triangles mark "
-           "twice each chip's median, the level we use to flag burst-like shots."),
-    ("b,", "The same at the level of four-cycle windows, binned exactly as the frozen stratifier bins them. On 72-qubit "
+    ("a)", "How busy each chip is: the fraction of detectors that fire in a whole shot (each curve scaled to peak 1). "
+           "The grey band is the range of run medians on the Willow 105-qubit data of Figs 2–4. Triangles mark twice "
+           "each chip's median, the level we use to flag burst-like shots."),
+    ("b)", "The same at the level of four-cycle windows, binned exactly as the frozen stratifier bins them. On 72-qubit "
            "Willow a few short spikes do exist above 0.20, but they are only 812–1,554 windows per run, at most "
            "0.006% of the 24.9 million. The last bin pools every window at 0.50 or above (Sycamore maximum 0.531)."),
-    ("c,", "Per run, the fraction of shots above twice the run median (0 is drawn at the left edge). Every real run on all "
+    ("c)", "Per run, the fraction of shots above twice the run median (0 is drawn at the left edge). Every real run on all "
            "three processors stays below our burst-active criterion (0.005, dashed); only the artificial bursts we "
            "injected into a real Willow run in Fig. 2e cross it."),
-    ("d,", "Calibration on distant control triples, which should show nothing. Each curve plots the sorted test statistic "
+    ("d)", "Calibration on distant control triples, which should show nothing. Each curve plots the sorted test statistic "
            "against what pure chance predicts (diagonal); dashed = the full-scan Bonferroni threshold, so a point above "
-           "it is a false discovery. Colours as in e. In the one-window-per-shot slice the joint counts are tiny "
-           "(about a dozen per triple): pooled Wald then throws two false positives (up to 22.56) and fine-stratified "
-           "Wald collapses below the diagonal. The stratified profile likelihood has no false positives but runs slightly "
-           "above the diagonal there (mean 1.12; 7.6% above the 95% point, against 5% ideal)."),
-    ("e,", "The same 12 cases in numbers: mean statistic (1 is ideal; blue below, red above), share above the 95% "
+           "it is a false discovery. Colours as in e; without bursts, stratified, unstratified and pooled likelihood "
+           "agree. In the one-window-per-shot slice the joint counts are tiny (about a dozen per triple): pooled Wald "
+           "then throws two false positives (up to 22.56) and fine-stratified Wald collapses below the diagonal. The "
+           "stratified profile likelihood has no false positives but runs slightly above the diagonal there (mean "
+           "1.12; 7.6% above the 95% point, against 5% ideal)."),
+    ("e)", "The same 12 cases in numbers: mean statistic (1 is ideal; blue below, red above), share above the 95% "
            "point (5% is ideal) and Bonferroni false positives (boxed when not zero)."),
-    ("f,", "Three-round persistence on single stabilizers, one dot per stabilizer and run: effect size (horizontal) "
+    ("f)", "Three-round persistence on single stabilizers, one dot per stabilizer and run: effect size (horizontal) "
            "against strength of evidence (vertical). Every dot is positive on both chips, but the typical effect is "
            "about 10× smaller on the Willow 72-qubit chain (median 0.000360 vs 0.003894). The two cohorts differ in chip, "
            "code and circuit, so this is not a pure chip-generation effect. 24.9 million windows per run still put "
            "every 72-qubit dot far above threshold."),
-    ("g,", "Dynamic range. Grey dots: distant controls (values below 0.01 drawn at 0.01). Coloured: local effects that "
+    ("g)", "Dynamic range. Grey dots: distant controls (values below 0.01 drawn at 0.01). Coloured: local effects that "
            "the device's own error model does not contain, either all values or the largest per run (diamonds), with "
            "how many tests pass the full-scan threshold (the per-stabilizer threshold of f for the two "
            "same-stabilizer, 3-round rows). The strongest local signal (35,810.3) is more than 3,000× the "
            "largest 72-qubit control (11.383). The 72-qubit model has no three-body terms at all, and the folded chain "
            "makes chain neighbours also chip neighbours, so we do not name a single physical cause."),
-    ("What it does not show.",
-     "Neither chip had real bursts (a, c), so these data cannot show protection against bursts: stratified, "
-     "unstratified and pooled likelihood agree here (d, e). That protection rests only on the injection test of Fig. 2e."),
 ]
 
-c = fs.Canvas(panel_h_mm=166, legend=LEGEND,
-              title="Figure 5 | Post-audit, descriptive zero-tuning transfer to two other Google processors: calibrated controls "
-                    "and strong unmodelled local correlations.")
+c = fs.Canvas(panel_h_mm=166, legend=LEGEND, overview=OVERVIEW,
+              title="Fig. 5 | Zero-tuning transfer to two other Google processors (descriptive; separate from the "
+                    "Willow 105-qubit results of Figs 2–4).")
 
 
 def style(ax):

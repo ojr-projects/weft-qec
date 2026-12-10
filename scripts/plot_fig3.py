@@ -57,7 +57,7 @@ assert (R43["X_primary"]["diff_D1_minus_B2"], R43["Z_primary"]["diff_D1_minus_B2
 
 REPL = [("development", "50", MAN["dev_r43_reference"], C["dev"]),
         ("validation holdout", "90", fd.vd()["results"]["r43_unified"], C["val"]),
-        ("final test (pre-named)", "170", R43, C["test"])]
+        ("final test", "170", R43, C["test"])]
 
 ALG = fd.uni()["part3_ratio_algebra_only"]["rows"]
 
@@ -84,34 +84,36 @@ fwd = COUNT20["D2_fwd_XZ_0011"] + COUNT20["D2_fwd_ZX_0011"]
 assert (min(fwd), max(fwd)) == (12, 18) and sum(COUNT20["D4_distant_ctrl4"]) == 0
 
 # ======================================================================= legend
+OVERVIEW = ("Some three-detector correlations are just the shadow of a four-detector one: a Y error on a data qubit "
+            "flips all four surrounding stabilizers at once, so any three of them look correlated too. The ratio "
+            "R4/3 = w1234 / w123 asks how much of a three-body weight the enclosing four-body term accounts for.")
 LEGEND = [
-    ("What this figure shows.",
-     "Some three-detector correlations are just the shadow of a four-detector one. A Y error on a data qubit flips all "
-     "four surrounding stabilizers at once; any three of those four then look correlated too. The ratio R4/3 = "
-     "w1234 / w123 asks how much of a three-body weight the enclosing four-body term accounts for."),
-    ("a,",
+    ("a)",
      "Left: the distance-7 chip. Teal dots are the 25 interior data qubits; blue rings are the 7 data qubits that "
      "enclose the strongest circuit-forbidden three-detector motifs. Right: the seven four-detector groups tested around "
      "one data qubit (solid = round t, pale = round t+1). The circuit's mid-cycle Hadamard on data qubits means only "
      "two groups are produced by the standard noise model (teal); the other five have model weight exactly zero (blue)."),
-    ("b,",
-     "R4/3 for each quad on the single pre-named confirmatory round (final test set, 170 cycles), with bootstrap mean "
-     "and 95% interval (resampling shots in clusters). Y-error plaquettes sit near 0.76; quads enclosing "
-     "circuit-forbidden triples near 0.2-0.25. c, The difference is the same in the development, validation and final "
-     "data; only the 170-cycle round was the pre-registered test."),
-    ("d,",
+    ("b)",
+     "R4/3 for each quad on the single 170-cycle test round (final test set), with bootstrap mean and 95% interval "
+     "(resampling shots in clusters). Y-error plaquettes sit near 0.76; quads enclosing circuit-forbidden triples near "
+     "0.2–0.25."),
+    ("c)",
+     "The difference is the same in the development, validation and final data; only the 170-cycle round is the "
+     "formal test."),
+    ("d)",
      "About three-quarters of the circuit-forbidden three-body weight is not explained by the tested four-detector "
      "term. The inset is the exact first-order algebra (R4/3 = q when a four-detector event flips each detector with "
      "probability q); it explains the ratio's meaning and is not a claim about which physical mechanism produces it."),
-    ("e,",
+    ("e)",
      "Every four-body test on the 10 held-out distance-7 runs (each dot one quad in one run). Distant controls never "
      "reach G² = 20 (dashed line; the Bonferroni line is dotted), all in-model quads do, and most not-in-model "
-     "cross-round quads do too. f, Number of quads with G² ≥ 20 per run; values between the dotted and dashed lines are "
-     "not counted as signal."),
+     "cross-round quads do too."),
+    ("f)",
+     "Number of quads with G² ≥ 20 per run; values between the dotted and dashed lines of e are not counted as signal."),
 ]
 
-c = fs.Canvas(panel_h_mm=170, legend=LEGEND,
-              title="Figure 3 | The four-body/three-body ratio separates Y-error plaquettes from circuit-forbidden "
+c = fs.Canvas(panel_h_mm=170, legend=LEGEND, overview=OVERVIEW,
+              title="Fig. 3 | The four-body/three-body ratio separates Y-error plaquettes from circuit-forbidden "
                     "cross-round motifs.")
 
 # ---------------------------------------------------------------- (a) geometry
@@ -161,7 +163,7 @@ c.text(ix0, 49, "mid-cycle Hadamard on data qubits between CZ layers 1 and 2", f
 c.text(ix0, 52, "decides which cross-round split the circuit can produce", fontsize=SMALL_PT, color=INK)
 
 # ---------------------------------------------------------------- (b) per-quad R43
-c.label("b", 120, 1, "R4/3 per quad, pre-named round")
+c.label("b", 120, 1, "R4/3 per quad, 170-cycle test round")
 B = c.ax(130, 10, 48, 42)
 rng = np.random.default_rng(20261210)
 for i, b in enumerate("XZ"):

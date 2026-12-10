@@ -157,38 +157,35 @@ assert [r[2] for r in POWER_ROWS] == [1.0, 0.9, 0.92, 1.0]
 assert (g4["mix2_true_pass_frac"], g4["mix2_decoy_reject_frac"]) == (1.0, 1.0)
 
 # ======================================================================= legend
+OVERVIEW = ("How the method works, and how it behaves when its competitors are fed data designed to break them. Panels "
+            "a and c–f use exact algebra or simulated data; panel b uses one real distance-7 run from the final test set.")
 LEGEND = [
-    ("What this figure shows.",
-     "How the method works under the hood, and how it behaves when its competitors are fed data designed to break "
-     "them. Panels a, c, d, e and f use exact algebra or simulated data; panel b uses one real distance-7 run from "
-     "the final test set."),
-    ("a,",
+    ("a)",
      "A detector error model adds faults modulo 2 (XOR). Even when only single and pairwise faults exist, the ordinary "
      f"('primal') three-way log-linear term is far from zero ({fs.minus(f'{TH0:.2f}')} at fault rate 0.005), and it "
      "shifts as soon as the pairwise rates are slightly wrong (grey curve). Rotating the eight cell probabilities into "
      "parity space with a Walsh–Hadamard transform gives a three-body weight w123 that is exactly zero for any "
      "pairwise circuit, however miscalibrated (purple line, zero to machine precision)."),
-    ("b,",
+    ("b)",
      "Each curve tests one hypothesised interaction value w0: the solid line is the exact constrained profile "
      "likelihood-ratio statistic G², the dashed line is the symmetric quadratic (Wald) approximation. Where events "
      "are rare and skewed the two disagree, and the Wald parabola understates the evidence against w0 = 0; on the "
      "distant control they agree and stay small."),
-    ("c,",
+    ("c)",
      "To absorb drift and bursts without conditioning on the tested detectors (which creates collider bias), each "
      "shot is binned by time block and by the activity of stabilizers at least four lattice steps away (purple). "
      "The hatched halo is excluded; a burst confined inside it would not be quarantined."),
-    ("d,",
-     "Quantile-quantile plot of 2,024 null triples under drift and 0.3% bursts: points on the diagonal mean "
+    ("d)",
+     "Quantile–quantile plot of 2,024 null triples under drift and 0.3% bursts: points on the diagonal mean "
      "correct p-values. Only fixed-width distant strata stay on it (numbers are Bonferroni false positives)."),
-    ("e,", "Family-wise error rate (chance of any false positive): grey, amber and vermilion dots are competing "
+    ("e)", "Family-wise error rate (chance of any false positive): grey, amber and vermilion dots are competing "
      "methods, purple is this work (5–50 simulated replicates per test); the dashed line is the nominal 5%."),
-    ("f,", "Power to detect planted signals. All of d–f are controlled simulations chosen to trigger one failure "
-     "mode each; real-data behaviour is in Figure 2."),
+    ("f)", "Power to detect planted signals. All of d–f are controlled simulations chosen to trigger one failure "
+     "mode each; real-data behaviour is in Fig. 2."),
 ]
 
-# ======================================================================= layout
-c = fs.Canvas(panel_h_mm=170, legend=LEGEND,
-              title="Figure 1 | Parity-space weights and stratified profile likelihood stay calibrated where "
+c = fs.Canvas(panel_h_mm=170, legend=LEGEND, overview=OVERVIEW,
+              title="Fig. 1 | Parity-space weights and stratified profile likelihood stay calibrated where "
                     "standard estimators fail.")
 
 # ---------------------------------------------------------------- (a) schematic

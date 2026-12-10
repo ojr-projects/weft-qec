@@ -86,38 +86,42 @@ assert int((o4_all >= fd.vf()["results"]["d7_order4"]["crit_g2"]).sum()) == 1
 HOT_CONF, HOT_DESC = (0, 26), (13, 14)
 
 # ======================================================================= legend
+OVERVIEW = ("The whole dataset at a glance (a–d), then a head-to-head test of three estimators on held-out real data "
+            "(f–h), beside the one setting where they really differ, injected bursts (e).")
 LEGEND = [
-    ("What this figure shows.",
-     "The whole permitted dataset at a glance (a-d), then a head-to-head test of three estimators on held-out "
-     "real data (f-h), next to the one setting where they really differ, injected bursts (e)."),
-    ("a,",
+    ("a)",
      "Every row is one run of Google's Willow processor (distance-7 patch left, distance-5 right; X and Z memory "
      "experiments; 50 to 250 error-correction cycles; 50,000 shots each), every column one stabilizer; colour is how "
-     "often that stabilizer fires. The grey bar shows which part of the study each run belonged to: development "
-     "(explored freely), validation holdout (looked at once) or final test (looked at once, last). Triangles mark "
-     "the hotspot stabilizers of Figure 4 (filled = confirmed, open = descriptive only). b, The same rates averaged "
-     "over runs and drawn where each stabilizer sits on the chip."),
-    ("c,",
-     "How many detectors fire in each shot. Real runs (grey to black) have no burst tail at all: in none of the 44 runs does "
-     "any shot exceed twice the median rate. Adding synthetic bursts to 2% of shots (vermilion) creates that tail. "
-     "d, Shots per stratum (rows: time blocks; columns: activity of distant stabilizers). Bursts are pushed into "
-     "the high-activity columns, where they are compared only with each other."),
-    ("e,",
+     "often that stabilizer fires. The grey bar shows the data split of each run: development, validation or final "
+     "test (the last two held out). Triangles mark the hotspot stabilizers of Fig. 4 (filled = confirmed, open = "
+     "descriptive only)."),
+    ("b)", "The same rates averaged over runs and drawn where each stabilizer sits on the chip."),
+    ("c)",
+     "How many detectors fire in each shot. Real runs (grey to black) have no burst tail at all: in none of the 44 "
+     "runs does any shot exceed twice the median rate. Adding synthetic bursts to 2% of shots (vermilion) creates "
+     "that tail."),
+    ("d)",
+     "Shots per stratum (rows: time blocks; columns: activity of distant stabilizers). Bursts are pushed into the "
+     "high-activity columns, where they are compared only with each other."),
+    ("e)",
      "False positives among 200 distant control triples on a real development run after injecting bursts into 2% "
      "(light) or 5% (dark) of shots. Pooled estimators, including the pooled Wald test, break; stratified ones hold."),
-    ("f-g,",
-     "The 20 held-out final-test runs, 200 distant control triples each, where no true signal is expected. f, Points "
-     "on the diagonal mean correct p-values (numbers: Bonferroni hits, and the share of G² above 3.84, ideally 5%); this work and the pooled Wald test both sit on it, while the "
-     "fine-stratified Wald test drifts above (too many small p-values). g, Mean G² per run (1.0 is ideal). Because "
-     "none of these runs contained bursts, this confirms calibration and removes the fine-stratification inflation; "
-     "it does not show an advantage over pooled Wald, and it is not a test of burst robustness."),
-    ("h,",
-     "Four-body version on 1,000 distant control quads: the mean G² per run stays below the pre-registered bound of "
-     "1.60. This is an inflation bound, not exact chi-squared calibration (ideal would be 1.0)."),
+    ("f)",
+     "The 20 held-out final-test runs, 200 distant control triples each, where no true signal is expected. Points on "
+     "the diagonal mean correct p-values (numbers: Bonferroni hits, and the share of G² above 3.84, ideally 5%); this "
+     "work and the pooled Wald test both sit on it, while the fine-stratified Wald test drifts above (too many small "
+     "p-values)."),
+    ("g)",
+     "Mean G² per run on the same runs (1.0 is ideal). Because none of these runs contained bursts, this confirms "
+     "calibration and removes the fine-stratification inflation; it does not show an advantage over pooled Wald, and "
+     "it is not a test of burst robustness."),
+    ("h)",
+     "Four-body version on 1,000 distant control quads: the mean G² per run stays below the inflation bound of 1.60. "
+     "This is an inflation bound, not exact chi-squared calibration (ideal would be 1.0)."),
 ]
 
-c = fs.Canvas(panel_h_mm=186, legend=LEGEND,
-              title="Figure 2 | All 44 Willow runs are burst-free, and on held-out runs the stratified profile "
+c = fs.Canvas(panel_h_mm=186, legend=LEGEND, overview=OVERVIEW,
+              title="Fig. 2 | All 44 Willow runs are burst-free, and on held-out runs the stratified profile "
                     "test is calibrated while fine-stratified Wald is inflated.")
 
 # ---------------------------------------------------------------- (a) panorama heatmaps

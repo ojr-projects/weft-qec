@@ -105,34 +105,37 @@ CI_W = cb_series("d7_order3", "B1_ClassI", "weft_raw_pearson_r")
 CI_K = cb_series("d7_order3", "B1_ClassI", "naive_k3_pearson_r")
 
 # ======================================================================= legend
+OVERVIEW = ("What replicates and what does not, on distance-7 runs unless stated. Two findings hold on held-out data "
+            "(a–c); the X/Z stability of circuit-supported three-body weights does not (d, e).")
 LEGEND = [
-    ("What this figure shows.",
-     "What replicates and what does not. Two pre-registered findings held on held-out data (a-c); one pre-registered "
-     "hypothesis failed and was withdrawn (d-e). Everything here is from distance-7 runs unless stated."),
-    ("a,",
+    ("a)",
      "The chip with the findings placed on it. Blue triangles: the 10 strongest circuit-forbidden three-detector "
      "motifs, chosen on development data and then frozen (small open circle = the detector one round later). Pink: "
      "stabilizers with a persistent three-round self-correlation (filled = confirmed, dashed = descriptive only). Grey "
      "dashed outlines: sites singled out after the fact to explain the failure in d (post hoc, not a result)."),
-    ("b,",
+    ("b)",
      "Test statistic of each frozen motif in every held-out run. All 180 cells exceed the Bonferroni threshold (16.85) "
-     "with the same sign as in development; the smallest final-test value is 281.5. c, Three-round hotspot statistic "
-     "per final-test run against the 48-test threshold 10.752. Stabilizer 0 passes 10/10 runs; stabilizer 26 passes "
-     "9/10 (missing at Z, 170 cycles: 9.95). Stabilizers 13 and 14 are shown for context only."),
-    ("d,",
-     "Pre-registered test that X- and Z-basis experiments give the same three-body weights (agreement r ≥ 0.90, dashed "
-     "line). It failed for circuit-supported spatial triples on distance 7 (thick teal): 3 of 4 validation rounds, then "
-     "4 of 5 final-test rounds. Individual weights shift between acquisitions, although their rank order is stable "
-     "(dotted, Spearman) and the naive cumulant fails the same way (dashed). Other classes, and distance 5, stay high."),
-    ("e,",
+     "with the same sign as in development; the smallest final-test value is 281.5."),
+    ("c)",
+     "Three-round hotspot statistic per final-test run against the 48-test threshold 10.752. Stabilizer 0 passes 10/10 "
+     "runs; stabilizer 26 passes 9/10 (missing at Z, 170 cycles: 9.95). Stabilizers 13 and 14 are shown for context "
+     "only."),
+    ("d)",
+     "Test that X- and Z-basis experiments give the same three-body weights (agreement r ≥ 0.90, dashed line). It "
+     "fails for circuit-supported spatial triples on distance 7 (thick teal): 3 of 4 validation rounds, then 4 of 5 "
+     "final-test rounds. Individual weights shift between acquisitions, although their rank order is stable (dotted, "
+     "Spearman) and the naive cumulant fails the same way (dashed). Other classes, and distance 5, stay high."),
+    ("e)",
      "Post hoc only: at 210 cycles a single motif (highlighted) drives the disagreement; removing one motif restores "
      "agreement at 190, 210 and 230 cycles but not at 250, where a cluster of stabilizers (28, 34, 35, 38; also seen in "
-     "validation) is involved. f, For circuit-forbidden triples this estimator keeps X/Z agreement near 0.95 while the "
-     "naive connected cumulant falls to 0.70-0.81 at 210-250 cycles."),
+     "validation) is involved."),
+    ("f)",
+     "For circuit-forbidden triples this estimator keeps X/Z agreement near 0.95 while the naive connected cumulant "
+     "falls to 0.70–0.81 at 210–250 cycles."),
 ]
 
-c = fs.Canvas(panel_h_mm=172, legend=LEGEND,
-              title="Figure 4 | Circuit-forbidden triples and hotspots replicate on held-out data; cross-basis "
+c = fs.Canvas(panel_h_mm=172, legend=LEGEND, overview=OVERVIEW,
+              title="Fig. 4 | Circuit-forbidden triples and hotspots replicate on held-out data; cross-basis "
                     "stability of circuit-supported weights does not.")
 
 # ---------------------------------------------------------------- (a) lattice
@@ -224,7 +227,7 @@ Hc.set_ylabel("three-round test statistic G²")
 c.text(11, 112.5, "basis / cycles", fontsize=SMALL_PT - 0.3, color=MUTED)
 
 # ---------------------------------------------------------------- (d) H2 landscape
-c.label("d", 78, 64, "Failed pre-registered test: X vs Z agreement of three-body weights")
+c.label("d", 78, 64, "Failed test: X vs Z agreement of three-body weights")
 D = c.ax(88, 73, 58, 37)
 xr = np.arange(len(ROUNDS))
 D.axvspan(-0.5, 3.5, color=C["band"], zorder=0, lw=0)

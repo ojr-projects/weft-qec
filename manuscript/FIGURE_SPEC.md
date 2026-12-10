@@ -314,6 +314,19 @@ the external comparison on its own; at M5 it was promoted to Figure 5, still a s
       ticked "≥0.50"; three legend corrections (d, f, g above); ED Fig. 1 bottom box now reads "Figure 5". Both PNGs
       inspected at full resolution; Fig. 5 re-render byte-identical; plain-terminology sweep 0 hits on Figs 1–5;
       Figs 1–4 re-rendered byte-identical; `assert_literals()` passes; integrity 21/21 and 0 sealed-vault filenames.
+- [x] **§2.4 legend pass (2026-12-10, `777171c` →):** `scripts/figstyle.py` legend engine rebuilt to the weft-phase
+      geometry (#BDBDBD 0.45 pt hairline, 5 mm side margins, 2 mm above the title; 6.5 pt, line_h 1.25; bold
+      `Fig. N | Title.` → 0.25 lh → plain overview → 0.30 lh → one `a)`…`h)` paragraph per panel with a true hanging
+      indent shared across the legend) and a balanced DP line breaker (runt penalties: last line < 25 % width or ≤ 2
+      words < 14 chars; numeric/operator/unit expressions atomic). All six legends rewritten: banners removed, joint
+      paragraphs split per panel, ED Fig. 1 `Audits:`/`Arms:`/`Tests:` → `a)`–`d)` with matching margin letters on
+      the diagram. Fig. 5 title now the triage wording ("Zero-tuning transfer … (descriptive; separate from the
+      Willow 105-qubit results of Figs 2–4)."); "post-audit", "pre-registered", "pre-named" and PI-authorisation
+      narration removed from Figs 1–5 (kept only in ED Fig. 1); Fig. 4d subtitle "Failed test: X vs Z agreement of
+      three-body weights"; Fig. 3b subtitle "R4/3 per quad, 170-cycle test round"; cross-references `Fig. N`.
+      Sycamore noise stated as ~2.1× Willow 105-qubit detection fraction (matches draft). No US spellings or
+      e-notation in rendered text (only code). All six PNGs inspected; renders byte-identical on repeat;
+      leak sweep 0 on Figs 1–5; `assert_literals()` ok; integrity 21/21, 0 sealed-vault filenames.
 - **Open after M5 (see `manuscript/review_m5_opus.md`):** the draft's single-window wording (stratified LRT body
   7.62 % called "finite-sample variance"), the "across chip generations" framing, and the Sycamore control-family
   hit count need prose changes, not figure changes. Wagner et al. (*Quantum* 2022) is not cited in any figure; the

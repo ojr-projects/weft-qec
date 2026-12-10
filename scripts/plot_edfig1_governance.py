@@ -134,40 +134,45 @@ for v in fd.cache()["per_stabilizer_marginal_rates"]["runs"].values():
 assert TIER_N == {"dev": 8, "val_dev": 16, "vault_final": 20}
 
 # =============================================================================== legend
+OVERVIEW = ("How the work was actually done, including every audit request and every claim that did not survive, read "
+            "left to right along one shared column grid: free exploration on the development set (DEV); an external, "
+            "read-only audit (AUDIT 1) whose GO was needed before the validation holdout (VAL_DEV) could be opened; one "
+            "locked look at VAL_DEV (AUDIT 2); a pre-unseal check and one locked look at the final test set (VAULT_FINAL, "
+            "AUDIT 3), after which it counts as spent; then manuscript preparation. Modelling and code were AI-assisted "
+            "(Gemini Neon), every audit was by a separate model (Claude Fable) that read code and results but never "
+            "edited them, and repository names are kept so the logs can be traced; this is procedural context for "
+            "Methods 4.1 and Extended Data Note 1, not a result in its own right.")
 LEGEND = [
-    ("How to read this.",
-     "How the work was actually done, including every audit request and every claim that did not survive. Read left "
-     "to right along one shared column grid: free exploration on the development set (DEV); an external, read-only "
-     "audit (AUDIT 1) that had to say GO before the validation holdout (VAL_DEV) could be opened; one locked look at "
-     "VAL_DEV (AUDIT 2); a pre-unseal check and one locked look at the final test set (VAULT_FINAL, AUDIT 3), after "
-     "which it counts as spent; then manuscript preparation. Hanging below the manuscript column (dashed) is one later, "
-     "separately authorised external check on two other processors (Figure 5). Repository names are kept here so the logs can be "
-     "traced. Modelling and code were AI-assisted (Gemini Neon); every audit was by a separate model (Claude Fable) "
-     "that read code and results but never edited them. Procedural context for Methods §4.1 and Extended Data Note 1, "
-     "not a result in its own right."),
-    ("Audits and steers.",
-     f"Circles are the {len(passes)} audit passes; the small squares under each are the auditor's numbered requests "
-     f"('steers', {len(steers)} in total, T12-S1 to T12-S18, all parsed from the committed audit log). Square colour = "
-     f"the kind of problem raised (our own grouping); filled = BLOCKING, the next step could not go ahead until it was "
-     f"fixed ({N_BLOCK} of them); outline = WORDING, a change to how a result may be described. No steer was waived "
-     f"by the PI ({N_WAIVED} waivers); the later external check was a new, separate PI authorisation after the audits "
-     f"closed, not a waiver."),
-    ("Arms and dead ends.",
-     "Lines above the rail are lines of inquiry. Red × = failed on data; orange × = claim withdrawn or narrowed after "
-     "an audit; grey ring = descriptive only or never run. Labels hanging below the rail list internal-review bug fixes "
-     "(purple triangles) and further narrowings, in the order they happened."),
-    ("Tests and seals.",
-     "Dots above each one-shot run are its pre-registered tests (filled = passed, open red = failed, grey ring = "
-     "reported but no longer tested). Padlocks mark SHA256 freezes. The lanes at the bottom show each data tier "
-     "sealed (hatched), looked at once (white dot) and spent (black). No external archive was opened during the "
-     "audits. Afterwards, only for the pre-registered external check, two archives were read once (grey) from a cache "
-     "outside the repository; the 72-qubit surface-code archives and every logical-flip file were never opened."),
+    ("a)",
+     "Lines of inquiry above the rail: the confirmed hypotheses (black), the cross-basis hypothesis H2 (teal) and the "
+     "claims narrowed on the way. Red × = failed on data; orange × = claim withdrawn or narrowed after an audit; grey "
+     "ring = descriptive only or never run. Dots above each one-shot run are its pre-registered tests (filled = passed, "
+     "open red = failed, grey ring = reported but no longer tested)."),
+    ("b)",
+     f"The rail. Circles are the {len(passes)} audit passes; the small squares under each are the auditor's numbered "
+     f"requests ('steers', {len(steers)} in total, T12-S1 to T12-S18, all parsed from the committed audit log). Square "
+     f"colour = the kind of problem raised (our own grouping); filled = BLOCKING, the next step could not go ahead "
+     f"until it was fixed ({N_BLOCK} of them); outline = WORDING, a change to how a result may be described. No steer "
+     f"was waived by the PI ({N_WAIVED} waivers). Padlocks mark SHA256 freezes."),
+    ("c)",
+     "Labels hanging below the rail list internal-review bug fixes (purple triangles), further narrowings and the "
+     "outcome of each one-shot run, in the order they happened. Hanging below the manuscript column (dashed) is one "
+     "later external check on two other processors (Fig. 5): a new, separate PI authorisation after the audits closed, "
+     "not a waiver."),
+    ("d)",
+     "Data tiers: sealed (hatched), looked at once (white dot) and spent (black). No external archive was opened "
+     "during the audits. Afterwards, only for the pre-registered external check, two archives were read once (grey) "
+     "from a cache outside the repository; the 72-qubit surface-code archives and every logical-flip file were never "
+     "opened."),
 ]
 
-c = fs.Canvas(panel_h_mm=160, legend=LEGEND,
+c = fs.Canvas(panel_h_mm=160, legend=LEGEND, overview=OVERVIEW,
               title="Extended Data Fig. 1 | The research and audit cycle behind this paper (Track 12, WEFT-QEC, "
                     "7–10 December 2026).")
 A = c.blank(0, 0, 180, 160)
+# panel letters in the left margin, one per legend paragraph (§2.4.1: a), b), c) also on Extended Data figures)
+for _l, _y in (("a", 15.0), ("b", 62.4), ("c", 77.0), ("d", 117.6)):
+    c.label(_l, 0.7, _y)
 
 # =============================================================================== columns
 COLS = [("SANDBOX", "open climbing on DEV · 7 Dec", 4, 52), ("AUDIT 1", "read-only review; GO needed · 8–10 Dec", 52, 100),

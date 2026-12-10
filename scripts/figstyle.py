@@ -3,7 +3,8 @@
 Adapted from weft-repair/scripts/figstyle.py. Layout is specified in millimetres from
 the top-left corner of the canvas so composites can use free (non-grid) arrangements.
 Every figure ends with a baked-in plain-language legend rendered below the panels at
-the same font size as the axis labels (docs/MANUSCRIPT_PROTOCOL.md §1.3).
+the same font size as the axis labels, in the weft-phase house geometry of
+docs/MANUSCRIPT_PROTOCOL.md §§2.3.4 and 2.4.1 (balanced line breaking, §2.4.3).
 
 Typography: sans-serif (Arial, falling back to Liberation Sans / DejaVu Sans), 5-7 pt
 text, 8 pt bold lowercase panel letters, no background gridlines.
@@ -137,20 +138,111 @@ def load(rel: str):
         return json.load(fh)
 
 
-class Canvas:
-    """A figure laid out in mm from the top-left corner, plus a legend block."""
+# ---------------------------------------------------------------- legend typesetting
+# docs/MANUSCRIPT_PROTOCOL.md §2.3.4 + §2.4.1/§2.4.3 (weft-phase geometry): #BDBDBD hairline 0.45 pt with 5 mm
+# side margins ~2 mm above the title; axis-label-size sans serif with line_h = 1.25; bold "Fig. N | Title." line,
+# 0.25 lh gap, optional plain overview, 0.30 lh gap, then one paragraph per panel opening with a bold "a)" label and
+# a true hanging indent (ind = width(label + "  "), shared across the legend so the gutter is one vertical line).
+# Lines are broken by a balanced dynamic-programming (Knuth-Plass style) wrapper, not greedily.
+LEG_MARGIN_MM = 5.0
+LEG_LINE_H = 1.25
+LEG_GAP_TITLE = 0.25
+LEG_GAP_ITEM = 0.30
+HAIRLINE_PT = 0.45
+_WIDTH_SAFETY = 1.015  # Agg hinting at 450 dpi renders ~1.3% wider than true metrics (PDF); never overrun
 
-    def __init__(self, panel_h_mm: float, legend: list[tuple[str, str]], title: str,
+_OPS = {"×", "=", "≤", "≥", "<", ">", "±", "→", "÷", "≈", "~", "vs", "of"}
+_GLUE_NEXT = {"Fig.", "Figs", "Figure", "Methods", "Extended", "Data", "p", "r", "n"}
+_UNITS = {"mm", "pt", "bp", "%", "ms", "µs", "cycles", "cycles:", "cycles,", "cycles)", "runs", "runs;", "shots"}
+_GLUE_NUM = {"distance", "stabilizer", "Stabilizer", "stabilizers", "Stabilizers", "round", "threshold", "median"}
+
+
+def _num(t: str) -> bool:
+    t = t.strip("()[],;:.")
+    return bool(t) and (t[0].isdigit() or t[0] in "−-~≈<>≤≥") and any(ch.isdigit() for ch in t)
+
+
+def atomic_tokens(text: str) -> list[str]:
+    """Split on spaces, but keep numeric/unit/operator expressions unbreakable.
+
+    '2.1 × 10⁻⁵', 'p ≤ 0.001', 'G² = 20', 'r ≥ 0.90', '0.003894 vs 0.000360' (numeric 'vs' only), 'Fig. 2e',
+    '12 mm' stay on one line. 'of' glues only between two numbers ('3 of 4').
+    """
+    raw = [t for t in text.split(" ") if t]
+    out: list[str] = []
+    glue = False
+    for i, t in enumerate(raw):
+        prev = out[-1] if out else None
+        nxt = raw[i + 1] if i + 1 < len(raw) else None
+        is_op = t in _OPS and t not in ("vs", "of")
+        is_numword = t in ("vs", "of") and prev is not None and _num(prev.split(" ")[-1]) and nxt is not None and _num(nxt)
+        if out and (glue or is_op or is_numword or (t in _UNITS and _num(prev.split(" ")[-1]))
+                    or (_num(t) and prev.split(" ")[-1] in _GLUE_NUM)):
+            out[-1] = prev + " " + t
+        else:
+            out.append(t)
+        glue = is_op or is_numword or t in _GLUE_NEXT
+    return out
+
+
+def balanced_wrap(tokens: list[str], widths: list[float], space: float, avail: float) -> list[list[str]]:
+    """Minimum-raggedness line breaking with runt penalties on the final line (§2.4.3)."""
+    n = len(tokens)
+    if n == 0:
+        return [[]]
+    INF = float("inf")
+    best = [INF] * (n + 1)
+    brk = [n] * (n + 1)
+    best[n] = 0.0
+    for i in range(n - 1, -1, -1):
+        w = -space
+        for j in range(i + 1, n + 1):
+            w += space + widths[j - 1]
+            if w > avail and j > i + 1:
+                break
+            if j == n:
+                cost = 0.0
+                if i > 0:  # a multi-line paragraph: penalise a runt last line
+                    if w < 0.25 * avail:
+                        cost += 1e4 + 1e4 * (0.25 - w / avail)
+                    if (j - i) <= 2 and len(" ".join(tokens[i:j])) < 14:
+                        cost += 1e4
+            else:
+                cost = 1e3 * ((avail - max(w, 0.0)) / avail) ** 2
+            cost += 5.0  # mild per-line cost: never trade an extra line for evenness
+            if cost + best[j] < best[i]:
+                best[i], brk[i] = cost + best[j], j
+    lines, i = [], 0
+    while i < n:
+        lines.append(tokens[i:brk[i]])
+        i = brk[i]
+    return lines
+
+
+class Canvas:
+    """A figure laid out in mm from the top-left corner, plus a baked-in legend block.
+
+    legend: [("a)", text), ("b)", text), ...] — one paragraph per panel; overview: optional 1-2 plain sentences.
+    title: the full bold first line, e.g. "Fig. 2 | Headline sentence."
+    """
+
+    def __init__(self, panel_h_mm: float, legend: list[tuple[str, str]], title: str, overview: str | None = None,
                  width_mm: float = FIG_W_MM, legend_gap_mm: float = 3.0, margin_mm: float = 4.0):
+        assert title.startswith(("Fig. ", "Extended Data Fig. ")) and " | " in title and title.endswith("."), title
+        for lab, body in legend:
+            assert lab.endswith(")") and len(lab) <= 6 and not body.startswith(" "), lab
         self.w = width_mm
         self.margin = margin_mm
         self.panel_h = panel_h_mm
         self.legend = legend
+        self.overview = overview
         self.title = title
-        self.line_h = AX_LABEL_PT * 1.32 / 72 * 25.4
-        self.legend_lines = self._wrap_legend()
-        self.legend_h = 1.0 + len(self.legend_lines) * self.line_h + 1.5
+        self.lh = AX_LABEL_PT * LEG_LINE_H / 72 * 25.4
+        self.line_h = self.lh
+        self._wcache: dict = {}
         self.legend_top = panel_h_mm + legend_gap_mm
+        self.legend_blocks = self._layout_legend()
+        self.legend_h = self._legend_bottom - self.legend_top
         self.h = self.legend_top + self.legend_h + margin_mm * 0.6
         self.fig = plt.figure(figsize=(self.w * MM, self.h * MM))
         self._draw_legend()
@@ -184,45 +276,55 @@ class Canvas:
         return self.fig.text(self.fx(x), self.fy(y), s, **kw)
 
     def _measure(self, s, bold=False):
-        from matplotlib.font_manager import FontProperties
-        from matplotlib.textpath import TextPath
+        """True advance width in mm (exact for the PDF); the safety factor covers Agg hinting in the PNG."""
+        key = (s, bold)
+        if key not in self._wcache:
+            from matplotlib.font_manager import FontProperties
+            from matplotlib.textpath import text_to_path
 
-        fp = FontProperties(family=FONT, size=AX_LABEL_PT, weight="bold" if bold else "normal")
-        tp = TextPath((0, 0), s.replace("$", ""), prop=fp)
-        bb = tp.get_extents()
-        return (bb.x1 - bb.x0 if s.strip() else 0) / 72 * 25.4 + (0.6 if s.endswith(" ") else 0)
+            fp = FontProperties(family=FONT, size=AX_LABEL_PT, weight="bold" if bold else "normal")
+            w_pt = text_to_path.get_text_width_height_descent(s, fp, ismath=False)[0] if s else 0.0
+            self._wcache[key] = w_pt / 72 * 25.4 * _WIDTH_SAFETY
+        return self._wcache[key]
 
-    def _wrap_legend(self):
-        avail = self.w - 2 * self.margin
-        out = [(self.title, "", True)]
-        for lead, body in self.legend:
-            words = body.split(" ")
-            first, cur = True, ""
-            lead_w = self._measure(lead + " ", bold=True) if lead else 0.0
-            for wd in words:
-                trial = (cur + " " + wd).strip()
-                width = self._measure(trial) + (lead_w if first else 0.0)
-                if width > avail and cur:
-                    out.append((lead if first else "", cur, first))
-                    first, cur = False, wd
-                else:
-                    cur = trial
-            out.append((lead if first else "", cur, first))
-        return out
+    def _wrap(self, text, avail, bold=False):
+        toks = atomic_tokens(text)
+        widths = [self._measure(t, bold) for t in toks]
+        space = self._measure("a b", bold) - self._measure("ab", bold)
+        return [" ".join(line) for line in balanced_wrap(toks, widths, space, avail)]
+
+    def _layout_legend(self):
+        """Return [(x_mm, y_mm, text, bold)] and set self._legend_bottom."""
+        x0, full = LEG_MARGIN_MM, self.w - 2 * LEG_MARGIN_MM
+        ind = max((self._measure(lab + "  ", bold=True) for lab, _ in self.legend), default=0.0)
+        blocks, y = [], self.legend_top
+        for ln in self._wrap(self.title, full, bold=True):
+            blocks.append((x0, y, ln, True))
+            y += self.lh
+        y += LEG_GAP_TITLE * self.lh
+        if self.overview:
+            for ln in self._wrap(self.overview, full):
+                blocks.append((x0, y, ln, False))
+                y += self.lh
+            y += LEG_GAP_ITEM * self.lh
+        for k, (lab, body) in enumerate(self.legend):
+            if k:
+                y += LEG_GAP_ITEM * self.lh
+            blocks.append((x0, y, lab, True))
+            for ln in self._wrap(body, full - ind):
+                blocks.append((x0 + ind, y, ln, False))
+                y += self.lh
+        self._legend_bottom = y + 0.4
+        self.legend_ind = ind
+        return blocks
 
     def _draw_legend(self):
-        y, x0 = self.legend_top, self.margin
-        self.fig.add_artist(plt.Line2D([self.fx(x0), self.fx(self.w - x0)], [self.fy(y - 1.2)] * 2,
-                                       color=C["faint"], lw=0.5))
-        for i, (lead, body, _first) in enumerate(self.legend_lines):
-            yy = y + i * self.line_h
-            off = 0.0
-            if lead:
-                self.fig.text(self.fx(x0), self.fy(yy), lead, fontsize=AX_LABEL_PT, fontweight="bold",
-                              va="top", ha="left")
-                off = self._measure(lead + " ", bold=True)
-            if body:
-                self.fig.text(self.fx(x0 + off), self.fy(yy), body, fontsize=AX_LABEL_PT, va="top", ha="left")
+        y_rule = self.legend_top - 2.0
+        self.fig.add_artist(plt.Line2D([self.fx(LEG_MARGIN_MM), self.fx(self.w - LEG_MARGIN_MM)], [self.fy(y_rule)] * 2,
+                                       color="#BDBDBD", lw=HAIRLINE_PT, solid_capstyle="butt"))
+        for x, y, txt, bold in self.legend_blocks:
+            self.fig.text(self.fx(x), self.fy(y), txt, fontsize=AX_LABEL_PT, fontweight="bold" if bold else "normal",
+                          va="top", ha="left")
 
     def save(self, stem: str):
         FIG_DIR.mkdir(exist_ok=True)
