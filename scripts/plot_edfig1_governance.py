@@ -11,7 +11,7 @@ Read from committed files and asserted (zero hand-typed counts):
   * the pre-registered test dots from results/val_dev_audit2_results.json and results/vault_final_audit3_results.json;
   * the two cryptographic lock digests (splits/LOCK_SHA256.txt, splits/LOCK_VAULT_FINAL_SHA256.txt), hashed here;
   * the 44-run tier counts from results/manuscript_plot_cache_raw_diagnostics.json;
-  * the separate post-AUDIT 3 external check (ED Fig. 2): pre-registration commit dc05636 must be an ancestor of the
+  * the separate post-AUDIT 3 external check (Figure 5): pre-registration commit dc05636 must be an ancestor of the
     one-shot run commit 30fb235 and touch only splits/EXTERNAL_OOD_PREREG.md; the run's results JSON names that
     prereg, records 14 runs and no logical-flip file; verify_promotion_integrity.py must still report 21/21 and 0
     sealed-vault filenames.
@@ -141,7 +141,7 @@ LEGEND = [
      "audit (AUDIT 1) that had to say GO before the validation holdout (VAL_DEV) could be opened; one locked look at "
      "VAL_DEV (AUDIT 2); a pre-unseal check and one locked look at the final test set (VAULT_FINAL, AUDIT 3), after "
      "which it counts as spent; then manuscript preparation. Hanging below the manuscript column (dashed) is one later, "
-     "separately authorised external check on two other processors (Extended Data Fig. 2). Repository names are kept here so the logs can be "
+     "separately authorised external check on two other processors (Figure 5). Repository names are kept here so the logs can be "
      "traced. Modelling and code were AI-assisted (Gemini Neon); every audit was by a separate model (Claude Fable) "
      "that read code and results but never edited them. Procedural context for Methods §4.1 and Extended Data Note 1, "
      "not a result in its own right."),
@@ -340,7 +340,7 @@ for (x, kind, txt), xx in zip(COMB, lx):
 XO = 169.4
 A.plot([XO, XO], [RAIL + 4.0, 108.5], color=INK, lw=0.8, ls=(0, (2.5, 1.5)), zorder=2)
 for y, txt in [(80, "PI authorises\nseparate check"), (97.5, f"one pass · {sum(OOD_N.values())} runs\n{OOD_RUN}"),
-               (106.5, "Extended Data\nFig. 2")]:
+               (106.5, "Figure 5")]:
     A.add_patch(FancyBboxPatch((XO - 8, y - 3.0), 16, 6.0, boxstyle="round,pad=0,rounding_size=0.8", fc="white",
                                ec=INK, lw=0.6, ls=(0, (2.5, 1.5)), zorder=3))
     A.text(XO, y, txt, ha="center", va="center", fontsize=F_TINY, zorder=4, linespacing=0.95)

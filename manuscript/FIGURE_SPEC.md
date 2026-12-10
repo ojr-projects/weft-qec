@@ -204,7 +204,7 @@ circuit-supported weights does not.
 - The decoder-prior Z asymmetry (4/10) is omitted from the main figures; it appears only in ED Fig. 1 as the
   narrowed S7 arm.
 
-### Extended Data Fig. 1 — `figures/edfig1_governance.{pdf,png}` (180 × 219 mm; OOD sync 2026-12-10)
+### Extended Data Fig. 1 — `figures/edfig1_governance.{pdf,png}` (180 × 219 mm; OOD sync 2026-12-10; M5 relabel)
 *Title:* The research and audit cycle behind this paper (Track 12, WEFT-QEC, 7–10 December 2026).
 Procedural context for Methods §4.1 and Extended Data Note 1. Repository names are deliberately kept here.
 - **Layout:** a single rail across five columns (SANDBOX → AUDIT 1 → VAL_DEV → VAULT_FINAL → MODE C) with:
@@ -223,7 +223,7 @@ Procedural context for Methods §4.1 and Extended Data Note 1. Repository names 
     outside the repository"); 72Q surface-code sets 1/2 and all logical-flip files hatched throughout (0 files);
   - **post-AUDIT 3 external leg (re-gen round):** a dashed branch hanging *below* the MODE C column, deliberately off
     the confirmatory rail: PI authorises separate check → padlock "pre-reg. `dc05636`" → "one pass · 14 runs
-    `30fb235`" → Extended Data Fig. 2. The legend states that this was a new PI authorisation after the audits
+    `30fb235`" → Figure 5 (box relabelled at M5). The legend states that this was a new PI authorisation after the audits
     closed, not a waiver, and the 0-waiver count for T12-S1–S18 is unchanged.
 - **Parsed and asserted from `docs/audit/AUDIT_LOG_UPSTREAM_TRACK12.md`:**
   - 6 pass headers in order A1-1, A1-2, A1-3, A2, PU, A3, with verdicts NO-GO, NO-GO, GO, NO-GO, GO, VERIFIED;
@@ -240,9 +240,12 @@ Procedural context for Methods §4.1 and Extended Data Note 1. Repository names 
   001–015) and the steer-kind grouping. The kind grouping is the figure author's own reading and is labelled as
   such in the legend.
 
-### Extended Data Fig. 2 — `figures/edfig2_external_ood.{pdf,png}` (180 × 253 mm; re-gen round 2026-12-10)
-*Title:* Unchanged on two other Google processors: calibrated controls and strong unmodelled local correlations.
-Built by `scripts/plot_edfig2_external_ood.py` from `results/external_ood_transfer_results.json` only. Willow
+### Figure 5 — `figures/fig5_external_ood.{pdf,png}` (180 × 256 mm; promoted from Extended Data Fig. 2 at M5)
+*Title:* Post-audit, descriptive zero-tuning transfer to two other Google processors: calibrated controls and
+strong unmodelled local correlations. The first legend sentence states that the check is kept strictly separate
+from the closed Willow 105-qubit confirmatory results of Figs 2–4.
+Built by `scripts/plot_fig5_external_ood.py` (renamed from `plot_edfig2_external_ood.py`; the stale
+`figures/edfig2_external_ood.*` files are removed) from `results/external_ood_transfer_results.json` only. Willow
 105-qubit appears only as grey reference marks in a–c. Every quoted number is recomputed from the raw per-control
 and per-stabilizer arrays in `figdata.assert_ood_literals()`, which now runs inside `assert_literals()`, so all six
 figure builds check it. Cohort colours: Sycamore wine `#882255`, Willow 72-qubit teal `#44AA99`, Willow 105-qubit
@@ -252,28 +255,32 @@ grey. Estimator colours are the same as in the main figures.
   Triangles mark 2× median.
 - **b (contrast 1, window tails)** Four-cycle window histograms in the frozen stratifier's 15 activity bins (105-qubit
   rebinned from the 6 cached runs). Annotation: 812–1,554 windows per run above 0.20 (≤ 0.006 % of 24.9 million;
-  maximum 0.348).
+  maximum 0.348). M5: the overflow bin is ticked "≥0.50" with a dotted edge at 0.50, and the legend says it pools
+  every window at 0.50 or above (Sycamore maximum 0.531, asserted).
 - **c (burst caveat)** Fraction of shots above twice the median, per run, for all 44 + 10 + 4 runs against the 0.005
   criterion. Only the 2 %/5 % injected bursts of Fig. 2e (0.0108, 0.0252) cross it.
 - **d (contrast 2)** QQ plots for four estimators × three settings, with the full-scan Bonferroni line (15.58 /
   15.96). In the one-window-per-shot setting, pooled Wald has 2 points above it (max 22.56) and fine-stratified Wald
-  falls below the diagonal.
+  falls below the diagonal. M5: the legend now also says that this work runs slightly above the diagonal in that
+  setting (mean 1.12; 61/800 = 7.6 % above the 95 % point) with no false positives; it previously said "stays on it".
 - **e (contrast 2, numbers + colour key)** 4 × 3 table of mean G², body > 3.8415 and Bonferroni hits. This work
   1.0338 / 1.0614 / 1.1179 with 0 hits; pooled Wald 1.0619 with 2 hits (boxed); fine-stratified 1.1675 / 1.1304 /
   **0.7416**.
 - **f (contrast 3)** Persistence weight against G² for all 240 Sycamore and 112 72-qubit stabilizer-runs, all
   positive. Medians 0.003894 → 0.000360 (÷ 10.8). Sycamore has 22–24/24 above its per-stabilizer threshold per run
-  (below-threshold points open); the 72-qubit chip has 112/112.
+  (below-threshold points open); the 72-qubit chip has 112/112. M5: the panel title and legend now say "~10× smaller
+  on the 72-qubit chain" and note that chip, code and circuit all differ, instead of "on the newer chip".
 - **g (contrast 4)** Ladder on a log G² axis: distant controls against the local families on each chip (all values,
   or per-run maxima as diamonds), with pass counts per run. Sycamore families are tested against its circuit model:
   supported spatial 32–42/48, max 542.44; forbidden cross-round 19–48/96, max 421.19. The 72-qubit chip's model has
-  no three-body terms. The bracket shows 35,810.3 ÷ 11.383 ≈ 3,146×.
+  no three-body terms. The bracket shows 35,810.3 ÷ 11.383 ≈ 3,146×. M5: the legend now says the two same-stabilizer,
+  3-round rows count passes at the per-stabilizer threshold of f; the other rows count full-scan passes.
 - **Caveats on the figure:** the title and the first legend paragraph say "after the audits, descriptive, not
   part of the pre-registered audited results". The closing legend paragraph says that neither chip had real bursts,
   so burst protection rests only on Fig. 2e. In g, no single physical cause is named, and the folded chain is
   mentioned.
 - **Plain-terminology sweep:** 0 hits. The scan adds `W=`, `w_DEM`, `wDEM` and `_3r` to the token list of §2.5.
-- **Wording flag for M5 (draft §2.5 / Table 3 / FIGURE_SPEC §1, contrast 3):** "28/28 stabilizers … at statistics of
+- **Wording flag (resolved in the draft at Round-2 M4):** "28/28 stabilizers … at statistics of
   23,705.4 to 33,043.5" gives the range of the **per-run maxima**. Individual 72-qubit stabilizers range from
   **594.8** to 33,043.5 (all far above 9.7577). The figure shows the true per-stabilizer range, and `figdata` asserts
   both ranges. Suggested draft wording: "all 28/28 stabilizers in every run exceeded threshold (statistics 594.8 to
@@ -282,8 +289,8 @@ grey. Estimator colours are the same as in the main figures.
 ### Main Figures 1–4 — re-gen round decision (2026-12-10)
 Left unchanged, byte-identical to `5eb18f9`. An external-calibration inset in Fig. 2 would add a fourth regime to
 an already eight-panel figure. It would also put post-audit, descriptive numbers next to the held-out final-test
-contrast that `[T12-S18](c)` scopes, blurring the Willow 105-qubit confirmatory boundary. Extended Data Fig. 2 carries
-the external comparison on its own, and the draft cites it directly (§2.5, Table 3).
+contrast that `[T12-S18](c)` scopes, blurring the Willow 105-qubit confirmatory boundary. Extended Data Fig. 2 carried
+the external comparison on its own; at M5 it was promoted to Figure 5, still a separate composite (§2.5, Table 3).
 
 ### 2.5 M2 Audit Sign-Off (Claude Opus)
 - [x] Every PNG inspected at full resolution after its final render; collisions, clipping and sub-5 pt text fixed.
@@ -302,6 +309,13 @@ the external comparison on its own, and the draft cites it directly (§2.5, Tabl
 - [x] **Re-gen round (2026-12-10, `ad48db6` →):** ED Fig. 2 built; ED Fig. 1 extended with the separate external
       leg and split seal lanes; both PNGs inspected at full resolution after the final render; ED Fig. 2 re-render
       byte-identical; Figs 1–4 untouched; integrity still 21/21 and 0 sealed-vault filenames.
-- **Open for M5:** the per-stabilizer vs per-run-maximum wording above (ED Fig. 2); Wagner et al. (*Quantum* 2022) is not cited in any figure; the steer-kind grouping in ED Fig. 1
-  is the author's reading and can be revised freely.
+- [x] **M5 round (2026-12-10, `7943279` →):** ED Fig. 2 promoted to Figure 5 (script renamed, stale files removed,
+      title and first legend sentence state "post-audit, descriptive", separate from Figs 2–4); panel b overflow bin
+      ticked "≥0.50"; three legend corrections (d, f, g above); ED Fig. 1 bottom box now reads "Figure 5". Both PNGs
+      inspected at full resolution; Fig. 5 re-render byte-identical; plain-terminology sweep 0 hits on Figs 1–5;
+      Figs 1–4 re-rendered byte-identical; `assert_literals()` passes; integrity 21/21 and 0 sealed-vault filenames.
+- **Open after M5 (see `manuscript/review_m5_opus.md`):** the draft's single-window wording (stratified LRT body
+  7.62 % called "finite-sample variance"), the "across chip generations" framing, and the Sycamore control-family
+  hit count need prose changes, not figure changes. Wagner et al. (*Quantum* 2022) is not cited in any figure; the
+  steer-kind grouping in ED Fig. 1 is the author's reading and can be revised freely.
 
