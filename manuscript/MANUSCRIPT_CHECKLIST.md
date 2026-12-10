@@ -19,11 +19,11 @@
   - All display labels, axis titles, and legend text on main figures use **plain scientific terminology** (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens per `docs/MANUSCRIPT_PROTOCOL.md` §2.2).
   - Rich, slightly for-dummies legend rendered directly below every image in axis-label font size.
   - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
-- [ ] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
+- [x] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
   - Complete draft (`manuscript/draft.md` or `.tex`) explicitly referencing the constructed figures and verified result artifacts (zero hard-coded stale numbers).
   - **Prose, Tables, Typography & Terminology (`docs/MANUSCRIPT_PROTOCOL.md` §2.2):** Linear Minimap2-style prose with explicit **Main Tables + Extended/Supplementary Tables** (never peppering exhaustive matrices into body paragraphs), single body typeface (zero backtick spam), zero bold-for-emphasis in body paragraphs, and plain scientific terminology (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens in prose or main figures).
   - **Brief Methods §4.1 Lead-In + `Extended Data Note 1`:** Methods opens with ~1 crisp paragraph (~80–120 words) pointing to `Extended Data Fig. 1` and `Extended Data Note 1`, while the full procedural AI-hillclimbing, adversarial audit, and anti-slop/Goodharting/sandbagging record lives cleanly in `Extended Data Note 1` so core Methods (§4.2+) read like a standard standalone paper.
-- [ ] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
+- [x] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
   - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, methodological/experimental payoff, ultra-brief Methods §4.1 + complete `Extended Data Note 1` separation, and §2.2 prose/table/terminology compliance (`manuscript/review_m4_neon.md`).
   - Substantive structural fixes integrated.
 - [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**

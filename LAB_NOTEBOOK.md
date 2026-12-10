@@ -285,3 +285,13 @@ OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3 PYTHONDONTWRITEBYTECO
   - [`manuscript/outline.md`](manuscript/outline.md) (structured abstract, §1–§4 narrative plan with ultra-brief ~1-paragraph Methods §4.1 lead-in + full `Extended Data Note 1`, Main Tables `1–2` & Supplementary Tables `S1–S6`, and all five `[T12-S18]` steers enforced).
   - [`manuscript/FIGURE_SPEC.md`](manuscript/FIGURE_SPEC.md) (Section 1 only — abstract scientific purposes & verified JSON inputs for Main Figures 1–4, mandatory 44-run Willow shape-of-the-data panorama, mandatory real-data competitor-contrast plot framed under `[T12-S18](c)`, inner-mechanism & remaining-physics coverage checks, and mandatory `Extended Data Fig. 1` `edfig1_governance`; zero chart-type/layout/color prescriptions).
 - **Next Stage:** Hand off `manuscript/FIGURE_SPEC.md` §1 + `manuscript/outline.md` to **Claude Opus (`M2`)** to design, build, and visually audit `figures/fig1`–`fig4` and `figures/edfig1_governance`.
+
+
+---
+
+## Entry 016 — `2026-12-10` — Mode C Stages `M3` (Full Draft) & `M4` (Independent Clean-Context Review) Complete
+
+- **Stage `M3` ([`manuscript/draft.md`](manuscript/draft.md)):** Drafted the complete manuscript anchored to `Figures 1–4` (`Fig. 1a–f`, `2a–h`, `3a–f`, `4a–f`) and `Extended Data Fig. 1` (`edfig1_governance`), featuring an ultra-brief single-paragraph Methods §4.1 (`95` words) + standalone Methods §4.2–§4.6 + full `Extended Data Note 1`, Main `Tables 1–2`, and `Supplementary Tables S1–S6`, strictly obeying `MANUSCRIPT_PROTOCOL.md` §§2.1–2.2 and all five `[T12-S18]` steers.
+- **Stage `M4` ([`manuscript/review_m4_neon.md`](manuscript/review_m4_neon.md)):** Independent clean-context subagent (`f225a013`, `Independent M4 Manuscript Reviewer`) identified `18` targeted parity, §2.2 prose/formatting, and QEC intuition items (`REVISION REQUIRED`). All `18` findings were integrated into `manuscript/draft.md` (fixing per-run vs per-stabilizer detection-rate wording, forward-quad denominator, Gate 5 `O4` `5%` FWER `0.20`, unrendered hybrid math, Abstract condensation, intuition bridges, and Supplementary Table formatting/key mapping).
+- **Verification:** Automated §2.1/§2.2/literal lint passed (`Abstract` ~254 words, `§4.1` 95 words / 1 paragraph, `0` backticks or bold-in-prose in main body, `0` `10.73`/`4.35%`, `0` leaked dev tokens in main body); `python3 scripts/verify_promotion_integrity.py` passed `21/21` SHA256 checks with `0` sealed external-vault files.
+- **Next Stage:** Hand off to **Claude Fable / Opus (`M5`)** for open-ended editorial and visual sparring (`manuscript/review_m5_opus.md`).

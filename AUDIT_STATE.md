@@ -1,6 +1,6 @@
 # `weft-qec` — Audit & Release State
 
-- **Current Phase:** **`MODE C — M2 COMPLETE, READY FOR M3` (`AUDIT 3 VERIFIED` for `{H1, H3, H4}`)**
+- **Current Phase:** **`MODE C — M3 & M4 COMPLETE, READY FOR M5` (`AUDIT 3 VERIFIED` for `{H1, H3, H4}`)**
 - **Upstream Lineage:** Promoted from [`ojr-projects/weft-hillclimb`](https://github.com/ojr-projects/weft-hillclimb) Track `12_weft_qec` (`WEFT-QEC`) at commit `15e04c8` (`AUDIT 3 VERIFIED` at `a92e7de`).
 - **Vault Status:** `DEV` (`r01..r70`, open during `SANDBOX`), `VAL_DEV` (`r90..r150`, spent at `AUDIT 2`), **`VAULT_FINAL` (`r170..r250`, spent in one-shot `AUDIT 3` execution — NO FURTHER CONFIRMATORY USE)**; **`72Q`, Sycamore `6804040`, `repetition`, and `obs_flips_{predicted,actual}.b8` remain 100% permanently sealed** (`0` files).
 
@@ -35,9 +35,9 @@ These rules bind all Mode C drafting (`M1`–`M7`), figures, and package summari
 
 - **M1** (Reference seed, outline, abstract `FIGURE_SPEC.md` §1): **Complete** (`manuscript/references_seed.md`, `manuscript/outline.md`, `manuscript/FIGURE_SPEC.md`, `manuscript/MANUSCRIPT_CHECKLIST.md`)
 - **M2** (Claude Opus figures + mandatory `edfig1_governance`): **Complete** (`figures/fig1`–`fig4`, `figures/edfig1_governance`, `scripts/plot_*.py`, `manuscript/FIGURE_SPEC.md` §2; integrity `21/21 PASS`)
-- **M3** (Full manuscript draft + Methods §4.1): *Ready / Next*
-- **M4** (Independent big-picture sense check): *Pending*
-- **M5** (Editorial & visual back-and-forth): *Pending*
+- **M3** (Full manuscript draft + Methods §4.1): **Complete** (`manuscript/draft.md`, ultra-brief 95-word §4.1 + `Extended Data Note 1`, `Tables 1–2`, `Supplementary Tables S1–S6`)
+- **M4** (Independent big-picture sense check): **Complete** (`manuscript/review_m4_neon.md`; all 18 findings integrated into `manuscript/draft.md`)
+- **M5** (Editorial & visual back-and-forth): *Ready / Next*
 - **M6** (Dual independent reference verification): *Pending*
 - **M6.5** (Single-PDF typesetting & layout audit): *Pending*
 - **M7** (O.J.R. deep read & release / Zenodo DOI): *Pending*
