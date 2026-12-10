@@ -13,6 +13,8 @@ Inputs (all read-only; none are written):
   results/manuscript_plot_cache_raw_diagnostics.json  44-run marginal rates, shot activity, exemplar curves
   results/v05_canonical_gates.json, results/v01_qec_oracle_gate.json  synthetic gates
   results/v05_willow_dev_unified.json           development-set tomography + burst-injection stress test
+  results/external_ood_transfer_results.json    post-AUDIT 3 zero-tuning external transfer (ED Fig. 2 only;
+                                                Sycamore d=5, 10 runs; Willow 72Q d=29 repetition, 4 runs)
 """
 from __future__ import annotations
 
@@ -46,6 +48,102 @@ def vf():
 @lru_cache(None)
 def vfs():
     return load("results/vault_final_audit3_sidecar.json")
+
+
+@lru_cache(None)
+def ood():
+    return load("results/external_ood_transfer_results.json")
+
+
+SYC, R72 = "cohort_a_sycamore_d5", "cohort_b_willow72_rep29"
+OOD_EST = ["strat_1s_w0", "unstrat_1s_w0", "pooled_dmw_w0", "strat_dmw_w0"]
+
+
+def ood_runs(cohort):
+    return ood()[cohort]["runs"]
+
+
+def ood_ctrl_g2(cohort, method, single_window=False):
+    """All distant-control G2 values of one estimator, pooled over runs (200 per run)."""
+    key = "controls_200_w1_independent" if single_window else "controls_200"
+    return np.concatenate([r[key][method]["g2_all"] for r in ood_runs(cohort).values()])
+
+
+def ood_a1(cohort):
+    """Per-stabilizer three-round persistence rows (w_hat, G2 against w = 0, per-stabilizer significance)."""
+    return [s for r in ood_runs(cohort).values() for s in r["A1_per_stabilizer"]]
+
+
+def assert_ood_literals():
+    """ED Fig. 2 literals (FIGURE_SPEC §1, draft §2.5 / Table 3 / Table S7), recomputed from the raw arrays."""
+    d = ood()
+    assert d["prereg_path"] == "splits/EXTERNAL_OOD_PREREG.md"
+    assert len(ood_runs(SYC)) == 10 and len(ood_runs(R72)) == 4
+    want = {  # (summary block, method): (n, mean, n_gt_384, hits_bonf_all, max)
+        (SYC, "pooled_controls_summary", "strat_1s_w0"): (2000, 1.0338, 102, 0, 15.17),
+        (SYC, "pooled_controls_summary", "unstrat_1s_w0"): (2000, 1.043, 104, 0, 15.296),
+        (SYC, "pooled_controls_summary", "pooled_dmw_w0"): (2000, 1.04, 101, 0, 14.492),
+        (SYC, "pooled_controls_summary", "strat_dmw_w0"): (2000, 1.1675, 140, 0, 14.264),
+        (R72, "pooled_controls_summary_w249", "strat_1s_w0"): (800, 1.0614, 44, 0, 11.383),
+        (R72, "pooled_controls_summary_w249", "unstrat_1s_w0"): (800, 1.0599, 47, 0, 11.273),
+        (R72, "pooled_controls_summary_w249", "pooled_dmw_w0"): (800, 1.059, 44, 0, 11.557),
+        (R72, "pooled_controls_summary_w249", "strat_dmw_w0"): (800, 1.1304, 50, 0, 13.855),
+        (R72, "pooled_controls_summary_w1_independent", "strat_1s_w0"): (800, 1.1179, 61, 0, 11.78),
+        (R72, "pooled_controls_summary_w1_independent", "unstrat_1s_w0"): (800, 1.0248, 47, 0, 11.207),
+        (R72, "pooled_controls_summary_w1_independent", "pooled_dmw_w0"): (800, 1.0619, 41, 2, 22.559),
+        (R72, "pooled_controls_summary_w1_independent", "strat_dmw_w0"): (800, 0.7416, 14, 0, 8.953),
+    }
+    for (coh, blk, m), (n, mean, nb, hits, mx) in want.items():
+        s = d[coh][blk][m]
+        assert (s["n_controls_total"], s["mean_g2"], s["n_gt_384"], s["total_hits_bonf_all"], s["max_g2"]) == \
+            (n, mean, nb, hits, mx), (coh, blk, m, s)
+        g = ood_ctrl_g2(coh, m, single_window="w1" in blk)
+        assert len(g) == n and int((g > Q95).sum()) == nb and round(float(g.mean()), 4) == mean, (coh, blk, m)
+        crit = next(iter(ood_runs(coh).values()))["crit_all"]
+        assert int((g > crit).sum()) == hits, (coh, blk, m)
+    assert d[R72]["pooled_controls_summary_w1_independent"]["pooled_dmw_w0"]["total_hits_bonf_200"] == 3
+    assert d[R72]["pooled_controls_summary_w1_independent"]["pooled_dmw_w0"]["emp_q999"] == 18.911
+    # three-round persistence: ~10x amplitude drop, 100% positive on both processors
+    a, b = ood_a1(SYC), ood_a1(R72)
+    wa, wb = np.array([s["w_hat"] for s in a]), np.array([s["w_hat"] for s in b])
+    assert len(a) == 240 and len(b) == 112 and (wa > 0).all() and (wb > 0).all()
+    assert (round(float(np.median(wa)), 6), round(float(np.median(wb)), 6)) == (0.003894, 0.00036)
+    assert [round(float(x), 6) for x in (wa.min(), wa.max(), wb.min(), wb.max())] == \
+        [0.000392, 0.013086, 0.000162, 0.001181]
+    nsig = [sum(s["sig_stab_bonf"] for s in r["A1_per_stabilizer"]) for r in ood_runs(SYC).values()]
+    assert (min(nsig), max(nsig)) == (22, 24), nsig
+    assert all(s["sig_stab_bonf"] for s in b)
+    assert round(max(s["g2_w0"] for s in a), 2) == 830.19
+    gb = [s["g2_w0"] for s in b]
+    run_max = [max(s["g2_w0"] for s in r["A1_per_stabilizer"]) for r in ood_runs(R72).values()]
+    # NB: 23,705.4-33,043.5 is the range of per-run MAXIMA; single stabilizers go down to 594.8 (all >> 9.7577)
+    assert (round(min(run_max), 1), round(max(run_max), 1), round(min(gb), 1)) == (23705.4, 33043.5, 594.8)
+    # local beyond-model signal vs distant controls on 72Q
+    fam = lambda f: [r["family_summary"][f] for r in ood_runs(R72).values()]
+    assert round(max(x["max_g2_w0"] for x in fam("A3_nbr_3r")), 1) == 35810.3
+    assert 35810.3 / 11.383 > 3000
+    assert [(min(x["hits_w0_all"] for x in fam(f)), max(x["hits_w0_all"] for x in fam(f))) for f in
+            ("A2_same_gap", "A3_nbr_3r", "B1_ClassII", "B2_ClassII")] == [(28, 28), (65, 68), (73, 75), (70, 78)]
+    assert round(max(x["max_g2_w0"] for x in fam("B1_ClassII")), 1) == 32230.7
+    assert round(max(x["max_g2_w0"] for x in fam("B2_ClassII")), 1) == 565.5
+    # Sycamore: circuit-supported spatial weights vs the 2023 circuit model; forbidden cross-round
+    fs_ = lambda f: [r["family_summary"][f] for r in ood_runs(SYC).values()]
+    b1 = fs_("B1_ClassI")
+    assert (min(x["hits_wDEM_all"] for x in b1), max(x["hits_wDEM_all"] for x in b1)) == (32, 42)
+    assert round(max(x["max_g2_wDEM"] for x in b1), 2) == 542.44
+    assert {x["mean_w_dem"] for x in b1} == {0.012898}
+    assert round(max(x["max_g2_w0"] for x in fs_("B2_ClassII")), 2) == 421.19
+    # burst sparsity caveat
+    sh = {k: r["shot_anatomy"] for c in (SYC, R72) for k, r in ((c + k, r) for k, r in ood_runs(c).items())}
+    assert max(v["frac_gt_2x_med"] for k, v in sh.items() if SYC in k) == 0.00082
+    assert all(v["frac_gt_2x_med"] == 0 for k, v in sh.items() if R72 in k)
+    wa_ = [r["window_anatomy"] for r in ood_runs(R72).values()]
+    assert sorted(w["n_windows_gt_020"] for w in wa_) == [812, 1063, 1175, 1554]
+    assert max(w["win_frac_gt_020"] for w in wa_) <= 0.00006 + 2e-6 and max(w["max_win_rate"] for w in wa_) == 0.348214
+    meds = [round(v["med_rate"], 4) for k, v in sh.items()]
+    assert (min(m for m, k in zip(meds, sh) if SYC in k), max(m for m, k in zip(meds, sh) if SYC in k)) == (0.1589, 0.1625)
+    assert (min(m for m, k in zip(meds, sh) if R72 in k), max(m for m, k in zip(meds, sh) if R72 in k)) == (0.0468, 0.0512)
+    return True
 
 
 @lru_cache(None)
@@ -177,6 +275,7 @@ def assert_literals():
     assert round(min(min(np.asarray(runs[r]["strat_1s_w0"]["g2"])[t10]) for r in runs), 1) == 281.5
     rl =vf()["results"]["decoder_prior_characterization_vs_RL_DEM"]["top10_rl_rep"]
     assert all(rl[f"Z/{r}"]["n_same_sign"] == 4 for r in TEST_ROUNDS)
+    assert_ood_literals()
     return True
 
 
