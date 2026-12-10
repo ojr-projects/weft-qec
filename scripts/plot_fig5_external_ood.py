@@ -66,8 +66,8 @@ OVERVIEW = ("The same frozen analysis, with no settings changed, applied to publ
             "Sycamore (2023), a distance-5 surface-code chip whose median detection fraction is ~2.1× that of Willow "
             "105-qubit (10 runs, 50,000 shots each), and Willow 72-qubit, a distance-29 repetition code (a 1D chain of "
             "28 checks folded across the chip; 4 runs of 1,000 cycles, 100,000 shots and 24.9 million four-cycle "
-            "windows each). Neither chip had real bursts (a–c), so these data test calibration and transfer, not burst "
-            "protection, which rests only on the injection test of Fig. 2e.")
+            "windows each). Bursts were too rare on either chip to reach the burst-active criterion (a–c), so these data "
+            "test calibration and transfer, not burst protection, which rests only on the injection test of Fig. 2e.")
 LEGEND = [
     ("a)", "How busy each chip is: the fraction of detectors that fire in a whole shot (each curve scaled to peak 1). "
            "The grey band is the range of run medians on the Willow 105-qubit data of Figs 2–4. Triangles mark twice "
