@@ -9,7 +9,7 @@
 
 ## Stage / Milestone
 - **Project:** `weft-qec` (promoted from `12_weft_qec`)
-- **Stage:** `MANUSCRIPT M1 -> M2` (cleared after `AUDIT 3 VERIFIED` for `{H1, H3, H4}`)
+- **Stage:** `MANUSCRIPT M2 COMPLETE -> M3` (cleared after `AUDIT 3 VERIFIED` for `{H1, H3, H4}`)
 
 ---
 
@@ -90,4 +90,141 @@
 
 ## Section 2 — Visual Design, Legend & Audit Sign-Off (Owner: Claude Opus)
 
-*(Pending `M2` — Claude Opus owns full creative visual design, deterministic plotting scripts `scripts/plot_*.py`, baked-in for-dummies legends in axis-label font size, and visual inspection.)*
+*Delivered at `M2` (Claude Opus, 2026-12-10). The legend under each figure is baked into its PNG/PDF and is the
+authoritative text; it lives in the `LEGEND` list of each script. This section records the design, the data each
+panel reads, and the checks behind the sign-off.*
+
+### 2.0 Build, Toolkit & Determinism
+- **Scripts:** `scripts/plot_fig1.py` … `plot_fig4.py`, `scripts/plot_edfig1_governance.py`; shared style
+  `scripts/figstyle.py` (adapted from `weft-repair`: Arial, 180 mm width, mm layout `Canvas`, legend at axis-label
+  size 6.5 pt below each image, all in-figure text ≥ 5 pt); shared loaders `scripts/figdata.py`.
+- **Run:** `cd scripts && python plot_figN.py` with any Python providing `numpy`, `scipy`, `matplotlib` (built with
+  matplotlib 3.11.2 / scipy 1.18.1 / numpy 2.5.3). The system `python3` has no matplotlib; the scripts are not part
+  of the locked set.
+- **Determinism:** fixed PDF/PNG metadata and `svg.hashsalt`, no randomness. Re-running reproduces PDF and PNG
+  byte for byte (checked on Fig. 3).
+- **Literal guard:** `figdata.assert_literals()` runs on import and recomputes from `results/` every number a legend
+  quotes (H1 counts, `crit48 = 10.752`, `d5` body `86/2,000`, baseline means/hits/max, H2 failure values, H3 CIs,
+  hotspot counts and `9.95`, top-10 minimum `281.5`). A stale number stops the build.
+- **Palette (CVD-safe, semantic, fixed across figures):** this estimator purple `#5E3C99`; pooled Wald orange
+  `#E69F00`; fine-stratified Wald vermilion `#D55E00`; circuit-supported green `#009E73`; circuit-forbidden blue
+  `#0072B2`; hotspots pink `#CC79A7`; controls/post hoc greys. Failure = vermilion open markers; post hoc = grey dashed.
+- **Two numerical notes for M3/M5:**
+  1. The body threshold is the exact quantile `chi2.isf(0.05, 1) = 3.8415`. With a rounded 3.84 the `d5` count
+     becomes 87, because one control sits at G² = 3.84043. The figures use the exact quantile and show 86.
+  2. The cache key `strata_occupancy_4x4` holds 4 time blocks × 15 distant-activity bins (60 strata). Fig. 2d
+     plots and labels it as 4 × 15.
+
+### Figure 1 — `figures/fig1_mechanism_calibration.{pdf,png}` (180 × 226 mm)
+*Title:* Parity-space weights and stratified profile likelihood stay calibrated where primal and Wald-type tests fail.
+- **a** Pairwise XOR triangle schematic (p = 0.005): primal θ123 = −9.48 against parity-space w123 ≡ 0, with the
+  miscalibration curve. Exposes the Walsh–Hadamard mechanism. Source: `v05_canonical_gates.json` (gate 0).
+- **b** Profile-LRT deviance vs Wald parabola on the 5 real exemplars (`exemplar_tables_and_profile_lrt_curves`).
+- **c** d7 lattice geometry of one triple: distant witnesses (≥ 4 steps), hatched exclusion halo. This is the
+  stratification mechanism.
+- **d** QQ of four synthetic arms under drift + bursts (188/18/3/0 of 2,024 exceed). Source:
+  `synthetic_oracle_fail_g2_samples`.
+- **e** FWER dumbbell across the synthetic stress gates (primal 1.00, quantile-disjoint 0.98, in-window collider …).
+- **f** Power, including the three-state leakage gate (`v01_qec_oracle_gate.json` gate 5, binarised arms vs
+  three-state model), with the witness-barrier caveat: local bursts inside the halo cannot be quarantined.
+- Caveat preserved: synthetic parameters are labelled as controlled simulations.
+
+### Figure 2 — `figures/fig2_landscape_contrast.{pdf,png}` (180 × 248 mm)
+*Title:* All 44 Willow runs are burst-free, and on held-out runs the stratified profile likelihood removes
+fine-stratification inflation (calibration, not superiority).
+- **a (mandatory panorama)** 44-run × stabilizer heatmaps (distance 7, 48; distance 5, 24) with
+  development/validation/final-test strips; confirmed hotspots marked on the landscape.
+- **b** Lattice rate maps with hotspot outlines.
+- **c** Per-shot activity histograms: 6 real runs against the 2 % injected burst. **d** Strata occupancy (4 × 15),
+  real vs burst. Together they show why none of the 44 runs is burst-active (all `frac_gt_2x_med = 0`).
+- **e** Burst-injection stress on the real distance-7 X 50-cycle run: pooled Wald 100/200 → 198/200; pooled LRT
+  118/199; unstratified two-sample 72/192; fine-stratified Wald 1/0; this work 0/0.
+- **f (mandatory competitor contrast, `[T12-S18](c)`)** QQ of 2,000 held-out controls per patch for this
+  estimator, fine-stratified Wald and pooled Wald. Annotations: body exceedance d7 85/2,000 (4.25 %), d5
+  **86/2,000 = 4.30 %**; fine-stratified 8.70 % / 7.30 %, Bonferroni hits 3 / 2, max 24.567 / 20.39; pooled Wald
+  0/2,000 on both patches.
+- **g** Paired per-run mean G² slopegraph (fine-stratified avg 1.3890 on distance 7, 1.1917 on distance 5; pooled Wald
+  and this work ≈ 0.97).
+- **h** Four-body inflation bound: avg 1.1223 ≤ 1.60 at mean W = 51.0. It is labelled as a bound, not nominal χ²₁.
+- **[T12-S18](c) framing:** the legend states that pooled Wald is as well calibrated on these burst-free runs. The
+  held-out data confirm calibration and the removal of fine-stratified inflation, not an advantage over pooled Wald.
+  Burst robustness is shown only by the injection in (e).
+
+### Figure 3 — `figures/fig3_order4_attribution.{pdf,png}` (180 × 220 mm)
+*Title:* The four-body/three-body ratio separates Y-error plaquettes from circuit-forbidden motifs.
+- **a** Lattice with 25 same-round plaquettes on 7 data qubits and 9 enclosing quads. Quad icons around one data
+  qubit are taken from the manifest; the plot asserts that supported ⇔ `w4_si_ref > 0`.
+- **b** Per-quad R4/3 strips with bootstrap CIs at the pre-named 170-cycle round: X 0.7628 vs 0.2504, Z 0.7629 vs
+  0.2165.
+- **c** Replication forest of the difference: development +0.5177/+0.4757, validation +0.5140/+0.5212, final
+  +0.5124 [0.4918, 0.5348] / +0.5464 [0.5237, 0.5671].
+- **d** Shares of three-body weight explained by four-body terms, with the algebra inset (`part3_ratio_algebra_only`).
+  It is labelled as first-order algebra (R4/3 = q + O(ε)), not a leakage mechanism (T12-S6/S7).
+- **e** All order-4 G² on 10 held-out runs, log scale, with G² = 20 and Bonferroni 14.01 marked; 1/1,000 control hit
+  (14.404), 0/1,000 ≥ 20.
+- **f (remaining-physics surfacing)** G² ≥ 20 counts per family per run. This shows the mid-cycle schedule split:
+  SI > 0 25/25 against SI = 0 49–58/75.
+- Scope `[T12-S18](d)`: one pre-named round, 25 vs 9 quads, 7 data qubits, shot-cluster bootstrap.
+
+### Figure 4 — `figures/fig4_replication_and_failure.{pdf,png}` (180 × 225 mm)
+*Title:* Circuit-forbidden triples and hotspots replicate on held-out data; cross-basis stability of
+circuit-supported weights does not.
+- **a** Chip map: frozen top-10 triples, hotspots 0/26 (filled) and 13/14 (dashed, descriptive), post hoc sites in grey
+  dashed, labelled "not a result".
+- **b** 10 × 18 G² heatmap (8 validation + 10 final-test runs): all 180 cells ≥ 16.85 with the development sign,
+  smallest final-test value 281.5.
+- **c** Hotspot trajectories against **10.752**: stabilizer 0 10/10; 26 9/10 (Z, 170 cycles: 9.95 marked); 13 (6/10)
+  and 14 (8/10) labelled descriptive.
+- **d (H2 failure, `[T12-S18](a)`)** Cross-basis r landscape of all classes and patches. Distance-7 supported spatial
+  triples are drawn thick; failure values are printed (validation 0.7007, 0.6904, 0.4723; final 0.7634, 0.7308,
+  0.5326, 0.4791). The naive cumulant fails the same way and rank correlation stays high. The axis note reads "3/4
+  failed … 4/5 failed".
+- **e (post hoc, labelled)** 210-cycle X–Z scatter with the single driving motif, and a drop-one-motif dumbbell
+  (0.893 / 0.974 / 0.988; the 250-cycle cluster 28/34/35/38 is not a single motif).
+- **f** Circuit-forbidden triples: this estimator keeps r ≈ 0.95 while the naive cumulant drops to 0.70–0.81 at
+  210–250 cycles.
+- The decoder-prior Z asymmetry (4/10) is omitted from the main figures; it appears only in ED Fig. 1 as the
+  narrowed S7 arm.
+
+### Extended Data Fig. 1 — `figures/edfig1_governance.{pdf,png}` (180 × 203 mm)
+*Title:* The research and audit cycle behind this paper (Track 12, WEFT-QEC, 7–10 December 2026).
+Procedural context for Methods §4.1 and Extended Data Note 1. Repository names are deliberately kept here.
+- **Layout:** a single rail across five columns (SANDBOX → AUDIT 1 → VAL_DEV → VAULT_FINAL → MODE C) with:
+  - version nodes;
+  - 6 audit circles (vermilion = NO-GO, black = GO/VERIFIED), each with a steer waffle (filled = BLOCKING,
+    outline = WORDING, colour = kind);
+  - SHA256 padlocks for the split lock, the freeze, the 11-file re-lock `6852431f…` and the vault lock `2c022d56…`
+    (hashed at build time);
+  - pre-registered test dot ledgers above the two one-shot runs;
+  - inquiry arms above the rail: H1/H3/H4 confirmed; H2 failed 3/4 → withdrawn → descriptive 4/5 again; five
+    arms closed or narrowed at AUDIT 1 pass 1 (S2, S3, S6, S7, S8);
+  - a comb below the rail: v0.1–v0.4 bug fixes, the holdout-flag bug, the never-run Sycamore check, H2 failure,
+    the Route 1 bound ≤ 1.60, post hoc H2 localisation, and the literal corrections 10.752 / 4.30 %;
+  - seal lanes: DEV open; VAL_DEV and VAULT_FINAL sealed → one look → spent; external archives sealed, 0 files.
+- **Parsed and asserted from `docs/audit/AUDIT_LOG_UPSTREAM_TRACK12.md`:**
+  - 6 pass headers in order A1-1, A1-2, A1-3, A2, PU, A3, with verdicts NO-GO, NO-GO, GO, NO-GO, GO, VERIFIED;
+  - steer IDs exactly 1..18 (10/3/1/2/1/1 per pass), 8 BLOCKING and 10 WORDING;
+  - every "WAIVED" occurrence is one of the 6 "*No `[WAIVED — O.J.R.]` tag was applied*" lines, so 0 waivers.
+- **Also asserted:** the dot ledgers against the prereg JSONs (validation overall_go False with only H2 failing;
+  final 8/8 passed; the H2 status string; 4/5 final rounds < 0.90); tier counts 8/16/20 from the cache.
+- **Hand-transcribed, with sources named in the script docstring:** the version/bug-fix comb (LAB_NOTEBOOK
+  001–015) and the steer-kind grouping. The kind grouping is the figure author's own reading and is labelled as
+  such in the legend.
+
+### 2.5 M2 Audit Sign-Off (Claude Opus)
+- [x] Every PNG inspected at full resolution after its final render; collisions, clipping and sub-5 pt text fixed.
+- [x] Plain-terminology sweep: every matplotlib `Text` in Figs 1–4 scanned at save time for
+      `DEV|VAL_DEV|VAULT|dev|strat_|pooled_|dmw|_w0|A1_|A4_|D1_|B2_|d5|d7|T12-|H1–H4|snake_case|.json|SANDBOX|model
+      names`. Result: **0 hits** in all four main figures. Positive control: the same scan finds 26 terms in ED
+      Fig. 1, where repository terms are intended.
+- [x] `[T12-S18]` (a) H2 3/4 + 4/5 stated with values, E48 labelled post hoc; (b) `10.752` and `86/2,000 = 4.30 %`
+      exact and asserted; (c) burst-free calibration framing, pooled-Wald parity shown, O4 as an inflation bound;
+      (d) H3/H4 scopes, 13/14 descriptive, RL_DEM Z asymmetry kept out of the main figures; (e) single device,
+      two patches, and the sealed archives stated in ED Fig. 1.
+- [x] Mandatory items: panorama (Fig. 2a), real-data competitor contrast (Fig. 2e–g), inner mechanism (Fig. 1a–c,
+      Fig. 3d), remaining physics surfaced (Fig. 3f schedule split, Fig. 1f three-state leakage gate, Fig. 4f
+      cumulant contrast), ED Fig. 1 built and asserted.
+- [x] `python3 scripts/verify_promotion_integrity.py`: 21/21 SHA256 matched; 0 sealed-vault files.
+- **Open for M5:** Wagner et al. (*Quantum* 2022) is not cited in any figure; the steer-kind grouping in ED Fig. 1
+  is the author's reading and can be revised freely.
+

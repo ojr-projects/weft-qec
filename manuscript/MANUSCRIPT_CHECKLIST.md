@@ -10,7 +10,7 @@
   - Seed reference papers gathered (`manuscript/references_seed.md`).
   - First-draft narrative outline completed (`manuscript/outline.md`), including explicit placeholder for the **ultra-brief (~1-paragraph) Methods §4.1 lead-in** plus dedicated **`Extended Data Note 1`** (full procedural AI-hillclimbing & anti-leakage record).
   - Abstract figure purposes/messages written (`manuscript/FIGURE_SPEC.md`, Section 1 only — zero chart-type prescriptions), specifying the mandatory **"shape of the data" panorama panel**, the mandatory **real-data competitor-improvement / head-to-head contrast plot**, which **inner statistical/numerical mechanism workings** must be exposed visually, any **remaining interesting verified physics** worthy of figure representation, and source audit logs and confirmatory JSON paths for mandatory `Extended Data Fig. 1` (`edfig1_governance`).
-- [ ] **M2 — Visual Exploration, Main Figures, Governance ED Fig & Legends (Claude Opus)**
+- [x] **M2 — Visual Exploration, Main Figures, Governance ED Fig & Legends (Claude Opus)**
   - Main publication composites designed, built, and visually audited (`figures/`) following the `WEFT v1` composite density, chart-type variety, and CVD-safe semantic color guiderails.
   - **Mandatory "Shape of the Data" Panorama Panel:** At least one major panel displays the full permitted breadth/topography of the underlying dataset or full results-set—not just test summaries—with confirmed findings peppered/contextualized directly onto it.
   - **Mandatory Competitor-Improvement / Real-Data Contrast Plot (Whenever Applicable):** At least one main panel shows concrete improvement and/or head-to-head contrast directly on the actual held-out data (with honest uncertainty/deltas).
