@@ -28,9 +28,9 @@
   - Substantive structural fixes integrated.
   - *Post-OOD Follow-Up (`dc05636` -> `30fb235` -> `2af769e`):* Opus delivered `Extended Data Fig. 2` (`figures/edfig2_external_ood.{pdf,png}`) and updated `Extended Data Fig. 1` (`figures/edfig1_governance.{pdf,png}`). Fresh clean-context Round-2 M4 review (`ff941838`) completed (`manuscript/review_m4_neon_round2.md`); all `[P0]`, `[P1]`, and prose `[P2]` fixes integrated across `draft.md` and `FIGURE_SPEC.md`, and per PI decision the external OOD figure is promoted to **Main `Figure 5` (`figures/fig5_external_ood.{pdf,png}`)** alongside `M5` sparring.
 - [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
-  - Fable/Opus audits sense, meaning, rigor, and visual alignment (re-checking that no **inner-mechanism nuance or remaining verified finding** lacks visual representation); fixes/refines images (including `edfig1_governance` if final tallies or wording shift); proposes narrative adjustments if needed (`manuscript/review_m5_opus.md`).
-  - **Neon Salt-Grain & Scope Filter:** Every steer triaged for fussiness/scope creep first (`manuscript/m5_triage.md`) — substantive improvements adopted, low-value pedantry pushed back transparently or flagged to O.J.R.
-  - Converged draft + finalized figures locked.
+  - [x] Fable/Opus audits sense, meaning, rigor, and visual alignment (`manuscript/review_m5_opus.md`), promotes `Figure 5` (`figures/fig5_external_ood.{pdf,png}`), and logs §2.3 addendum (`3aabe18`).
+  - [x] **Neon Salt-Grain & Scope Filter + §2.3 Draft Overhaul:** `manuscript/m5_triage.md` completed (all 3 P0, 7 P1, 7/8 P2 + §2.3 Addendum accepted); `manuscript/draft.md` updated to full `MANUSCRIPT_PROTOCOL.md` §2.3 compliance (`Oliver J. Rimington` front matter, ≤250-word `Motivation/Results/Conclusion` Abstract, process-free Abstract & Results, Main Tables in Results, `[1]` numbered refs before ED/Supp, clean Supplementary Tables).
+  - [ ] **Single Opus §2.3.4 Legend-Reformat Pass:** Reformat baked-in legends across `Figs 1–5` and `ED Fig. 1` to `Fig. N | Title.` + new-line bold `a)`/`b)`/`c)` format (removing banner headings and updating Fig. 5 title to §2.3.3 phrasing).
 - [ ] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
   - Independent Opus reference-check report (`manuscript/refcheck_opus.md`).
   - Independent Neon reference-check report (`manuscript/refcheck_neon.md`).
