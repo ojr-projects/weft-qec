@@ -398,18 +398,7 @@ def run_single_dataset(
     prefix = f"google_105Q_surface_code_d3_d5_d7/d7_at_q6_7/{basis}/{rnd}"
     rdir = cache_split_dir / f"d7_{basis}_{rnd}"
 
-    req_files = [
-        "detection_events.b8",
-        "obs_flips_actual.b8",
-        "metadata.json",
-        "decoding_results/correlated_matching_decoder_with_si1000_prior/error_model.dem",
-        "decoding_results/correlated_matching_decoder_with_si1000_prior/obs_flips_predicted.b8",
-        "decoding_results/correlated_matching_decoder_with_rl_optimized_prior/error_model.dem",
-        "decoding_results/correlated_matching_decoder_with_rl_optimized_prior/obs_flips_predicted.b8",
-    ]
-    for f in req_files:
-        dst = rdir / f
-        # Check per-run crash checkpoint outside repo
+    # Check per-run crash checkpoint outside repo
     ckpt_dir = R6_CACHE_ROOT / "checkpoints"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     split_tag = cache_split_dir.name
@@ -422,7 +411,18 @@ def run_single_dataset(
         print(f"  [{basis}/{rnd}] loaded checkpoint ({ckpt_json.name})", flush=True)
         return run_res, preds_bundle
 
-    # Check DEV cache for non-obs files to save bandwidth if present
+    req_files = [
+        "detection_events.b8",
+        "obs_flips_actual.b8",
+        "metadata.json",
+        "decoding_results/correlated_matching_decoder_with_si1000_prior/error_model.dem",
+        "decoding_results/correlated_matching_decoder_with_si1000_prior/obs_flips_predicted.b8",
+        "decoding_results/correlated_matching_decoder_with_rl_optimized_prior/error_model.dem",
+        "decoding_results/correlated_matching_decoder_with_rl_optimized_prior/obs_flips_predicted.b8",
+    ]
+    for f in req_files:
+        dst = rdir / f
+        # Check DEV cache for non-obs files to save bandwidth if present
         alt = Path(f"/tmp/weft_r4_willow_dev/d7_at_q6_7/{basis}/{rnd}/{f}")
         if alt.exists() and not dst.exists():
             dst.parent.mkdir(parents=True, exist_ok=True)
