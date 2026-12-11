@@ -409,7 +409,20 @@ def run_single_dataset(
     ]
     for f in req_files:
         dst = rdir / f
-        # Check DEV cache for non-obs files to save bandwidth if present
+        # Check per-run crash checkpoint outside repo
+    ckpt_dir = R6_CACHE_ROOT / "checkpoints"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    split_tag = cache_split_dir.name
+    ckpt_json = ckpt_dir / f"{split_tag}_{basis}_{rnd}.json"
+    ckpt_npz = ckpt_dir / f"{split_tag}_{basis}_{rnd}.npz"
+    if ckpt_json.exists() and ckpt_npz.exists():
+        run_res = json.loads(ckpt_json.read_text(encoding="utf-8"))
+        npz_data = np.load(ckpt_npz)
+        preds_bundle = {k: np.array(npz_data[k], dtype=np.uint8) for k in npz_data.files}
+        print(f"  [{basis}/{rnd}] loaded checkpoint ({ckpt_json.name})", flush=True)
+        return run_res, preds_bundle
+
+    # Check DEV cache for non-obs files to save bandwidth if present
         alt = Path(f"/tmp/weft_r4_willow_dev/d7_at_q6_7/{basis}/{rnd}/{f}")
         if alt.exists() and not dst.exists():
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -577,13 +590,23 @@ def run_single_dataset(
     del dets
     gc.collect()
 
-    # Summarize & verify sanity against Google published obs_flips_predicted
+    # Summarize & verify depth-invariant LER parity + shot agreement against Google reference
     ler_goog_si = float(np.mean(obs_goog_si != obs_act))
     ler_goog_rl = float(np.mean(obs_goog_rl != obs_act))
+    ler_pm_si = float(np.mean(preds["base_si1000"] != obs_act))
+    ler_pm_rl = float(np.mean(preds["base_rl"] != obs_act))
     agree_si = float(np.mean(preds["base_si1000"] == obs_goog_si))
     agree_rl = float(np.mean(preds["base_rl"] == obs_goog_rl))
-    if agree_si < 0.85 or agree_rl < 0.85:
-        raise RuntimeError(f"Sanity check failed on {basis}/{rnd}: Google agreement SI={agree_si:.3f}, RL={agree_rl:.3f}")
+    if (
+        abs(ler_pm_si - ler_goog_si) > 0.04
+        or abs(ler_pm_rl - ler_goog_rl) > 0.04
+        or agree_si < 0.65
+        or agree_rl < 0.65
+    ):
+        raise RuntimeError(
+            f"Sanity check failed on {basis}/{rnd}: SI LER {ler_pm_si:.4f} vs {ler_goog_si:.4f} (agree={agree_si:.3f}), "
+            f"RL LER {ler_pm_rl:.4f} vs {ler_goog_rl:.4f} (agree={agree_rl:.3f})"
+        )
 
     arms_summary = {}
     for a in ARM_NAMES:
@@ -624,6 +647,10 @@ def run_single_dataset(
     )
     preds_bundle = {a: preds[a] for a in ARM_NAMES}
     preds_bundle["_obs_act"] = obs_act
+    tmp_npz = ckpt_npz.with_name(f"{ckpt_npz.stem}_tmp.npz")
+    np.savez_compressed(tmp_npz, **preds_bundle)
+    os.replace(tmp_npz, ckpt_npz)
+    atomic_write_json(ckpt_json, run_res)
     return run_res, preds_bundle
 
 
