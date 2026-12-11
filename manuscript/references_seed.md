@@ -31,9 +31,33 @@
 
 ## B. Syndrome-Based Noise / DEM Estimation & Walsh–Hadamard / Fourier Theory
 
-6. **`Arms2025_WillowDEM`** — Arms, K. E., McHugh, M. J., Nyhan, J. E., Reus, W. F., & Ulrich, J. L. (2025). Estimating Detector Error Models on Google's Willow. `arXiv:2512.10814`.
-   - **Manuscript Role:** Key 2025–2026 SOTA comparison on decoder-free syndrome characterization of Google Willow: formalizes direct moment-inversion DEM learning ($p_{ij}$, $p_{ijk}$, $p_{ijkl}$), identifies long-range correlated measurement anomalies and radiation/TLS artifacts, and contrasts syndrome-matching DEMs against decoder-optimized priors (providing context for our non-claim `RL_DEM` asymmetry observation).
-   - **Access / M6 Triage:** Open access (`arXiv:2512.10814`; full PDF to be cross-checked at `M6` for exact method details).
+6. **`Arms2025_WillowDEM`** — Arms, K. E., McHugh, M. J., Nyhan, J. E., Reus, W. F., & Ulrich, J. L. (2025). Estimating Detector Error Models on Google's Willow. *arXiv preprint arXiv:2512.10814*. DOI: `https://doi.org/10.48550/arXiv.2512.10814`.
+   - **Manuscript Role:** Key 2025–2026 comparator (`R2`, `R9`) formalising Beta(1, 1) Dirichlet-posterior parity inversion and Gaussian moment z-tests (`Algorithm 4`), documenting correlated measurement anomalies, persistent adjacent-detector flipping, and isolated radiation events on Willow. Benchmarked directly in `R2`/`R5`/`R7` across synthetic gates, pairwise local null (`12/6,180` hits), `DEV d7` controls (`1/600` hits), Sycamore `d5` (`197/2,000` hits), Willow 72Q (`2/800` & `9/800` hits), and `R6` decoding.
+   - **Access / M6 Triage:** Open access (`arXiv:2512.10814`; verified directly via arXiv API & full-text `Algorithm 4` extraction).
+
+7. **`BlumeKohoutYoung2025`** — Blume-Kohout, R., & Young, K. (2025). Estimating detector error models from syndrome data. *arXiv preprint arXiv:2504.14643*. DOI: `https://doi.org/10.48550/arXiv.2504.14643`.
+   - **Manuscript Role:** Established prior art (`R1`) deriving parity-space DEM parameter estimation directly from syndrome statistics; credited explicitly in Introduction, Discussion, and Methods 4.3.
+   - **Access / M6 Triage:** Open access (`arXiv:2504.14643`; metadata verified via arXiv API).
+
+8. **`TakouBrown2025`** — Takou, E., & Brown, K. R. (2025). Estimating decoding graphs and hypergraphs of memory QEC experiments. *arXiv preprint arXiv:2504.20212*. DOI: `https://doi.org/10.48550/arXiv.2504.20212`.
+   - **Manuscript Role:** Prior art & point-estimation comparator (`R1`, `R2`): multi-point parity correlator hyperedge formula (Eq. 24), compared on `DEV X/r50` top-10 triples (4–5 decimal concordance with `WEFT-QEC` and `Arms et al.`).
+   - **Access / M6 Triage:** Open access (`arXiv:2504.20212`; metadata verified via arXiv API & Eq. 24 implemented).
+
+9. **`TakouEtAl2026`** — Takou, E., Benito, C., Vezvaee, A., Lidar, D. A., & Brown, K. R. (2026). Logical error estimation from syndrome data of surface-code experiments. *arXiv preprint arXiv:2606.11496*. DOI: `https://doi.org/10.48550/arXiv.2606.11496`.
+   - **Manuscript Role:** Prior art (`R1`) applying syndrome-estimated parity DEMs as decoder priors on Willow and superconducting hardware.
+   - **Access / M6 Triage:** Open access (`arXiv:2606.11496`; metadata verified via arXiv API).
+
+10. **`YeZhang2026`** — Ye, C., & Zhang, P. (2026). Reconstruction of detector error model for quantum error correction. *arXiv preprint arXiv:2606.16288*. DOI: `https://doi.org/10.48550/arXiv.2606.16288`.
+    - **Manuscript Role:** Prior art (`R1`) deriving general arbitrary-order parity correlation inversion $p_S = (1 - e^{-2w_S})/2$ for DEM reconstruction.
+    - **Access / M6 Triage:** Open access (`arXiv:2606.16288`; metadata verified via arXiv API).
+
+11. **`SchwartzmanNowik2026`** — Schwartzman-Nowik, Z., Stafford, M. P., Varbanov, B. M., & Camps, J. (2026). Discovering correlated error mechanisms: data-driven augmentation of detector error models improving decoding. *arXiv preprint arXiv:2611.06605*. DOI: `https://doi.org/10.48550/arXiv.2611.06605`.
+    - **Manuscript Role:** Prior art & decoding methodology (`R1`, `R6`): defines pair-of-edges `e1 ^ e2` DEM augmentation for matching decoders, cited directly for our `R6` composable template rule and contrasted honestly on effect-size scope in Discussion.
+    - **Access / M6 Triage:** Open access (`arXiv:2611.06605`; metadata verified via arXiv API).
+
+12. **`HiggottGidney2025`** — Higgott, O., & Gidney, C. (2025). Sparse Blossom: correcting a million errors per core second with minimum-weight matching. *Quantum*, 9, 1600. DOI: `https://doi.org/10.22331/q-2025-01-20-1600`.
+    - **Manuscript Role:** Software decoder reference (`PyMatching 2.4.0` with correlation reweighting) used across all 9 arms of the `R6` logical decoding validation (`Results 2.6`, `Methods 4.6`).
+    - **Access / M6 Triage:** Open access (*Quantum* CC-BY; metadata verified via Crossref API).
 
 7. **`Spitz2018_AdaptiveWeights`** — Spitz, S. T., Tarasinski, B., Beenakker, C. W. J., & O'Brien, T. E. (2018). Adaptive weight estimator for quantum error correction in a time-dependent environment. *Advanced Quantum Technologies*, 1(1), 1800012. DOI: `10.1002/qute.201800012`.
    - **Manuscript Role:** Foundational decoder-free syndrome-correlation method using pairwise $p_{ij}$ inversion from detection events; cited in Introduction and Discussion.

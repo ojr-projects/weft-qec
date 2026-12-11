@@ -43,10 +43,10 @@ MAIN_FIGS = {
     3: "fig3_order4_attribution",
     4: "fig4_replication_and_failure",
     5: "fig5_external_ood",
+    6: "fig6_decoding_validation",
 }
-ED_FIG1 = "edfig1_governance"
 FIG_SCRIPTS = ["figstyle.py", "plot_fig1.py", "plot_fig2.py", "plot_fig3.py", "plot_fig4.py",
-               "plot_fig5_external_ood.py", "plot_edfig1_governance.py"]
+               "plot_fig5_external_ood.py", "plot_fig6_decoding.py", "plot_process_governance.py"]
 
 
 # =============================================================================================== parsing helpers
@@ -75,8 +75,11 @@ def strip_code_and_math(s: str) -> str:
 US_SPELL = re.compile(r"\b(tumors?|colou?r(?<!colour)|analyz\w*|modeling|modeled|localiz\w*|artifacts?|generaliz\w*|"
                       r"regulariz\w*|characteriz\w*|standardiz\w*|behavior\w*|favor\w*|neighbor\w*|optimiz\w*|"
                       r"normaliz\w*|binariz\w*|parametriz\w*|centered|labeled)\b")
-PROCESS_TOKENS = re.compile(r"pre-regist|preregist|cryptograph|single-shot|single-pass|unseal|VAL_DEV|VAULT_FINAL|"
-                            r"intermediate validation|post-audit|retir\w*\s+\w*\s*hypothes|locked test", re.I)
+PROCESS_TOKENS = re.compile(
+    r"\bvaults?\b|unseal|sha256|cryptograph|single-shot|single-pass|pre-regist|preregist|"
+    r"hillclimb|goodhart|sandbag|VAL_DEV|VAULT_FINAL|post-audit|retir\w*\s+\w*\s*hypothes|"
+    r"locked test|Extended Data Note|process_governance|edfig1_governance", re.I
+)
 
 
 def lint(md: str) -> list[str]:
@@ -98,11 +101,13 @@ def lint(md: str) -> list[str]:
     nwords = len(re.sub(r"\*\*(Motivation|Results|Conclusion):\*\*", "", ab).replace("---", "").split())
     if nwords > 275:
         errs.append(f"(2.3.6-ii) Abstract is {nwords} words (> 275)")
-    # (iii) process-free Abstract AND Results
-    res = sec.get("2. Results", "")
-    for name, body in (("Abstract", ab), ("Results", res)):
-        for m in PROCESS_TOKENS.finditer(body):
-            errs.append(f"(2.3.6-iii) process token '{m.group(0)}' in {name}")
+    # (iii) process-free ENTIRE manuscript (§2.3.3 & §2.3.6-iii)
+    for name, body in sec.items():
+        if name == "_front":
+            continue
+        cleaned = PATH_RE.sub(" ", strip_code_and_math(body))
+        for m in PROCESS_TOKENS.finditer(cleaned):
+            errs.append(f"(2.3.6-iii) process token '{m.group(0)}' in '{name}'")
     # (iv) inline backticks only in Code and Data Availability
     for name, body in sec.items():
         if name in ("Code and Data Availability",):
@@ -123,9 +128,15 @@ def lint(md: str) -> list[str]:
     # (vi) no duplicate caption section
     if re.search(r"^##+\s*Figure (Captions|Legends)", md, re.M | re.I):
         errs.append("(2.3.6-vi) duplicate Figure Captions/Legends section")
-    # §2.4.8 (i) repo URL
-    if "https://github.com/ojr-projects/" not in sec.get("Code and Data Availability", ""):
+    # §2.4.8 (i) repo URL & exact AI model versions in Code and Data Availability
+    cda = sec.get("Code and Data Availability", "")
+    if "https://github.com/ojr-projects/" not in cda:
         errs.append("(2.4.8-i) https://github.com/ojr-projects/ URL missing from Code and Data Availability")
+    for model_name in ("Gemini Neon", "Claude Fable 5.2", "Claude Opus 5.5"):
+        if model_name not in cda:
+            errs.append(f"(2.4.8-i) exact AI model version '{model_name}' missing from Code and Data Availability")
+    if re.search(r"Google Gemini models|Anthropic Claude models", cda, re.I):
+        errs.append("(2.4.8-i) generic AI family label forbidden; name exact versions")
     # (ii) no e-notation outside code / maths / URLs
     plain = strip_code_and_math(md)
     for m in re.finditer(r"\b\d+(?:\.\d+)?[eE][-+]?\d+\b", plain):
@@ -150,9 +161,9 @@ def lint(md: str) -> list[str]:
     supp = order(r"Supplementary Table S(\d+)")
     if supp != sorted(supp, key=int):
         errs.append(f"(2.4.8-iv) Supplementary Tables first cited out of order: {supp}")
-    # (v) ED Note header with pipe
-    if not re.search(r"^### Extended Data Note 1 \| ", md, re.M):
-        errs.append("(2.4.8-v) 'Extended Data Note 1 |' header missing")
+    # (v) process-free Extended Data check (§2.3.3: no Extended Data Note 1 or process_governance in paper)
+    if re.search(r"Extended Data Note", md, re.I):
+        errs.append("(2.4.8-v) Extended Data Note forbidden under whole-paper process-free rule")
     # (vi) bracketed refs with doi links, cited 1..N in first-appearance order, none uncited
     refs = re.findall(r"^\[(\d+)\] (.*)$", sec.get("References", ""), re.M)
     if not refs:
@@ -175,7 +186,10 @@ def lint(md: str) -> list[str]:
     for m in US_SPELL.finditer(strip_code_and_math(md)):
         errs.append(f"(2.4.8-viii) US spelling '{m.group(0)}' in draft")
     for fn in FIG_SCRIPTS:
-        src = (ROOT / "scripts" / fn).read_text()
+        fp = ROOT / "scripts" / fn
+        if not fp.exists():
+            continue
+        src = fp.read_text()
         for lit in re.findall(r"\"([^\"\n]*)\"|'([^'\n]*)'", src):
             for m in US_SPELL.finditer(" ".join(lit)):
                 if "_" not in " ".join(lit) and not re.fullmatch(r"colou?r", m.group(0)):
@@ -398,7 +412,7 @@ def convert(md: str) -> tuple[str, dict]:
         if para:
             txt = " ".join(x.strip() for x in para)
             out.append(("{\\small\\raggedright " + inline(txt) + "\\par}" if cda_small[0] else inline(txt)) + "\n\n")
-            figs = sorted({int(k) for k in re.findall(r"Figs?\.\s(\d)", txt)} & pending_figs)
+            figs = sorted({int(k) for k in re.findall(r"(?:Figs?\.|Figures?)\s+(\d+)", txt)} & pending_figs)
             for k in figs:
                 out.append(figure_float(MAIN_FIGS[k]))
                 pending_figs.discard(k)
@@ -411,6 +425,9 @@ def convert(md: str) -> tuple[str, dict]:
         if s.startswith("## "):
             flush()
             name = s[3:].strip()
+            if in_refs:
+                out.append("\\end{preprintrefs}}\n")
+                in_refs = False
             if cda_small[0]:
                 cda_small[0] = False
             if name == "References":
@@ -418,11 +435,7 @@ def convert(md: str) -> tuple[str, dict]:
                            "\\setlength{\\itemsep}{1.5pt}\\raggedright\n")
                 in_refs = True
             elif name == "Extended Data":
-                if in_refs:
-                    out.append("\\end{preprintrefs}}\n")
-                    in_refs = False
-                out.append(f"\\fullpagefigurebanner{{Extended Data}}{{../figures/{ED_FIG1}.pdf}}\n")
-                stats["figs"].append("ED1")
+                out.append("\\clearpage\n\\section*{Extended Data}\n")
             elif name == "Supplementary Material":
                 if ed_note_open[0]:
                     out.append("\\endgroup\n")
