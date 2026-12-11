@@ -1,4 +1,4 @@
-"""Figure 5 (promoted from Extended Data Fig. 2) — Post-audit, descriptive zero-tuning external transfer to two other
+"""Figure 5 — Post-audit, descriptive zero-tuning external transfer to two other
 Google processors (post-AUDIT 3; strictly separate from the closed Willow 105Q confirmatory ledger of Figs 2-4).
 
 Post-confirmatory, PI-authorized, pre-registered (splits/EXTERNAL_OOD_PREREG.md, dc05636) one-shot run (30fb235) of
@@ -35,6 +35,9 @@ EST = [("strat_1s_w0", "stratified profile LRT (this work)", C["method"], 1.3),
        ("unstrat_1s_w0", "unstratified profile LRT", C["other"], 0.8),
        ("pooled_dmw_w0", "pooled delta-method Wald", C["poolw"], 0.9),
        ("strat_dmw_w0", "fine-stratified delta-method Wald", C["finew"], 0.9)]
+R2F = fd.up()["R2_field_baseline"]
+ARMS_KEY = {(SYC, False): "sycamore_d5_controls_2000", (R72, False): "willow72_all_win_controls_800",
+            (R72, True): "willow72_w1_c500_controls_800"}
 REG = [(SYC, False, "pooled_controls_summary", "Sycamore 2023", "2,000 controls"),
        (R72, False, "pooled_controls_summary_w249", "Willow 72-qubit", "all windows (800)"),
        (R72, True, "pooled_controls_summary_w1_independent", "Willow 72-qubit", "one window/shot (800)")]
@@ -85,11 +88,12 @@ LEGEND = [
            "then throws two false positives (up to 22.56) and fine-stratified Wald collapses below the diagonal. The "
            "stratified profile likelihood has no false positives but runs slightly above the diagonal there (mean "
            "1.12; 7.6% above the 95% point, against 5% ideal)."),
-    ("e)", "The same 12 cases in numbers: mean statistic (1 is ideal; blue below, red above), share above the 95% "
-           "point (5% is ideal) and Bonferroni false positives (boxed when not zero)."),
-    ("f)", "Three-round persistence on single stabilizers, one dot per stabilizer and run: effect size (horizontal) "
-           "against strength of evidence (vertical). Every dot is positive on both chips, but the typical effect is "
-           "about 10× smaller on the Willow 72-qubit chain (median 0.000360 vs 0.003894). The two cohorts differ in chip, "
+    ("e)", "The same cases in numbers: mean statistic (1 is ideal; blue below, red above), share above the 95% point "
+           "(5% ideal) and Bonferroni false positives (boxed when not zero). Added here is the published moment-inversion "
+           "z-test of Arms et al., which flags 197 of 2,000 Sycamore controls."),
+    ("f)", "Three-round persistence on single stabilizers, one dot per stabilizer and run: fault probability "
+           "(horizontal) against strength of evidence (vertical). Every dot is positive on both chips, but the typical effect is "
+           "about 10× smaller on the Willow 72-qubit chain (median 0.000360 vs 0.00388; bars at the bottom: middle half). The two cohorts differ in chip, "
            "code and circuit, so this is not a pure chip-generation effect. 24.9 million windows per run still put "
            "every 72-qubit dot far above threshold."),
     ("g)", "Dynamic range. Grey dots: distant controls (values below 0.01 drawn at 0.01). Coloured: local effects that "
@@ -97,10 +101,11 @@ LEGEND = [
            "how many tests pass the full-scan threshold (the per-stabilizer threshold of f for the two "
            "same-stabilizer, 3-round rows). The strongest local signal (35,810.3) is more than 3,000× the "
            "largest 72-qubit control (11.383). The 72-qubit model has no three-body terms at all, and the folded chain "
-           "makes chain neighbours also chip neighbours, so we do not name a single physical cause."),
+           "makes chain neighbours also chip neighbours, so we do not name a single physical cause. Arms et al. "
+           "previously reported adjacent-detector flipping and radiation events."),
 ]
 
-c = fs.Canvas(panel_h_mm=166, legend=LEGEND, overview=OVERVIEW,
+c = fs.Canvas(panel_h_mm=161, legend=LEGEND, overview=OVERVIEW,
               title="Fig. 5 | Zero-tuning transfer to two other Google processors (descriptive; separate from the "
                     "Willow 105-qubit results of Figs 2–4).")
 
@@ -238,21 +243,25 @@ c.label("e", 106, 52, "Mean statistic · share above 95% point · false positive
 T = c.blank(106, 61, 72, 36)
 T.set_xlim(106, 178)
 T.set_ylim(97, 61)
-x0, cw, rh, y0 = 139.5, 12.8, 6.4, 70
+x0, cw, rh, y0 = 139.5, 12.8, 5.5, 69.5
 cmap = LinearSegmentedColormap.from_list("div", ["#2C7FB8", "#FFFFFF", "#E34A33"])
 norm = TwoSlopeNorm(vcenter=1.0, vmin=0.6, vmax=1.4)
 for j, (coh, w1, blk, name, sub) in enumerate(REG):
     T.text(x0 + (j + 0.5) * cw, y0 - 1.0, f"{'Sycamore' if coh == SYC else '72-qubit'}\n{sub.split(' (')[0]}",
            ha="center", va="bottom", fontsize=SMALL_PT - 0.6, color=C_SYC if coh == SYC else C_R72, linespacing=0.95)
-for i, (key, lab, col, _) in enumerate(EST):
+for i, (key, lab, col, _) in enumerate(EST + [("arms", "moment z-test (Arms et al.)", C["arms"], 1)]):
     yy = y0 + i * rh
     T.add_patch(Rectangle((106.5, yy + rh / 2 - 0.8), 1.6, 1.6, fc=col, ec="none"))
     T.text(108.8, yy + rh / 2, lab.replace(" (this work)", "\n(this work)"), va="center", fontsize=SMALL_PT - 0.4,
            fontweight="bold" if key == "strat_1s_w0" else "normal", linespacing=1.25)
     for j, (coh, w1, blk, name, sub) in enumerate(REG):
-        s = D[coh][blk][key]
+        if key == "arms":
+            a = R2F[ARMS_KEY[(coh, w1)]]["arms_alg4"]
+            s = dict(mean_g2=a["mean_g2"], body_frac_gt_384=a["body_pct"] / 100, total_hits_bonf_all=a["bonf_hits"])
+        else:
+            s = D[coh][blk][key]
         hit = s["total_hits_bonf_all"] > 0
-        T.add_patch(Rectangle((x0 + j * cw + 0.25, yy + 0.25), cw - 0.5, rh - 0.5, fc=cmap(norm(s["mean_g2"])),
+        T.add_patch(Rectangle((x0 + j * cw + 0.25, yy + 0.25), cw - 0.5, rh - 0.5, fc=cmap(norm(min(s["mean_g2"], 1.4))),
                               ec=C["ink"] if hit else "white", lw=1.0 if hit else 0.4))
         T.text(x0 + (j + 0.5) * cw, yy + rh / 2 - 0.9, f"{s['mean_g2']:.4f}", ha="center", va="center",
                fontsize=SMALL_PT - 0.3, fontweight="bold" if key == "strat_1s_w0" else "normal")
@@ -265,23 +274,26 @@ F = c.ax(12, 114, 62, 40)
 meds = {}
 for coh, col, lab in [(SYC, C_SYC, "Sycamore 2023"), (R72, C_R72, "Willow 72-qubit")]:
     a1 = fd.ood_a1(coh)
-    w = np.array([s["w_hat"] for s in a1])
+    w = 0.5 * (1 - np.exp(-2 * np.array([s["w_hat"] for s in a1])))  # weight -> fault probability
     g = np.array([s["g2_w0"] for s in a1])
     sig = np.array([s["sig_stab_bonf"] for s in a1])
     F.scatter(w[sig], g[sig], s=5, color=col, lw=0, alpha=0.75, zorder=5)
     F.scatter(w[~sig], g[~sig], s=6, facecolor="white", edgecolor=col, lw=0.5, zorder=6)
     meds[coh] = np.median(w)
     F.axvline(meds[coh], color=col, lw=0.6, ls=(0, (3, 2)), zorder=1)
+    ref = fd.up()["R3_effect_sizes"]["external_cohorts"]["sycamore_a1_240" if coh == SYC else "willow72_a1_112"]
+    assert abs(meds[coh] / ref["p_med"] - 1) < 2e-3
+    F.plot(ref["p_iqr"], [0.45, 0.45], color=col, lw=3.0, alpha=0.6, solid_capstyle="butt", zorder=7)
 thr = sorted({next(iter(RS.values()))["crit_stab"], next(iter(RB.values()))["crit_stab"]})
 F.axhspan(thr[0], thr[1], color=C["ink"], alpha=0.6, lw=0)
 F.text(1.05e-4, thr[1] * 1.2, f"per-stabilizer threshold {thr[0]:.2f}–{thr[1]:.2f}", fontsize=SMALL_PT - 0.5,
        va="bottom", ha="left")
 F.annotate("", (meds[R72], 1.5e6), (meds[SYC], 1.5e6),
            arrowprops=dict(arrowstyle="-|>", color=C["ink"], lw=0.7, mutation_scale=6))
-F.text(np.sqrt(meds[R72] * meds[SYC]), 2.1e6, f"median {meds[SYC]:.6f} → {meds[R72]:.6f} (÷ {meds[SYC] / meds[R72]:.1f})",
+F.text(np.sqrt(meds[R72] * meds[SYC]), 2.1e6, f"median {meds[SYC]:.5f} → {meds[R72]:.6f} (÷ {meds[SYC] / meds[R72]:.1f})",
        ha="center", va="bottom", fontsize=SMALL_PT - 0.4)
 nsig = [sum(s["sig_stab_bonf"] for s in r["A1_per_stabilizer"]) for r in RS.values()]
-F.text(1.9e-2, 0.27, f"Sycamore 2023\n240 stabilizer-runs, all positive\n{min(nsig)}–{max(nsig)} of 24 above "
+F.text(1.9e-2, 0.7, f"Sycamore 2023\n240 stabilizer-runs, all positive\n{min(nsig)}–{max(nsig)} of 24 above "
                        f"threshold per run (open = below)", fontsize=SMALL_PT - 0.5, color=C_SYC, ha="right", va="bottom", bbox=dict(fc="white", ec="none", pad=0.6, alpha=0.9))
 gb = [s["g2_w0"] for s in fd.ood_a1(R72)]
 F.text(1.05e-4, 4e4, f"Willow 72-qubit: 112 stabilizer-runs,\nall positive, all above threshold\n"
@@ -290,9 +302,9 @@ F.text(1.05e-4, 4e4, f"Willow 72-qubit: 112 stabilizer-runs,\nall positive, all 
 F.set_xscale("log")
 F.set_yscale("log")
 F.set_xlim(1e-4, 2e-2)
-F.set_ylim(0.25, 1.5e7)
+F.set_ylim(0.2, 1.5e7)
 F.set_yticks([1, 1e2, 1e4, 1e6])
-F.set_xlabel("persistence weight (effect size)", fontsize=AX_LABEL_PT)
+F.set_xlabel("three-round fault probability (model: 0)", fontsize=AX_LABEL_PT)
 F.set_ylabel("G² (strength of evidence)", fontsize=AX_LABEL_PT)
 style(F)
 

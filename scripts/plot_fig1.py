@@ -10,6 +10,8 @@
      (manuscript_plot_cache_raw_diagnostics.json: synthetic_oracle_fail_g2_samples).
   e  Family-wise error rate across synthetic stress tests (v05_canonical_gates.json, v01_qec_oracle_gate.json).
   f  Power contrasts (same sources).
+  g  Pairwise-only local null on simulated Willow geometry, five estimators
+     (r2_r4_r5_r7_upgrades_results.json: R5 pairwise_local_null; also the R2 published-z-test points in e, f).
 
 Deterministic; reads only committed JSONs. Run:  python scripts/plot_fig1.py
 """
@@ -107,17 +109,22 @@ g1, g2_, g3, g4 = (G["gate_1_miscal_and_dmw"], G["gate_2_burst_collider_canonica
                    G["gate_3_rare_event_lrt_vs_dmw"], G["gate_4_power_dmw_and_barrier"])
 g5, g6 = G["gate_5_willow_geom_1sample_burst"], G["gate_6_order4_formal"]
 b2, b5 = g5["burst_2pct_10seeds"], g5["burst_5pct_5seeds"]
+R2G = fd.up()["R2_field_baseline"]["synthetic_gates"]
+AG1, AG2, AG3 = R2G["gate1_25reps"], R2G["gate2_25reps"], R2G["gate3_50null_100pwr"]
+assert (AG2["strat_lrt_fwer"], AG3["arms_alg4_power"]) == (0.12, 0.91)
 # rows: (label, sub-label, [(baseline name, fwer, colour)], ours fwer, ours label)
 FWER_ROWS = [
     ("Pairwise rates miscalibrated 1.35×", "three-body, 50 replicates",
-     [("primal log-linear", g1["primal_fwer"], C["other"])], g1["strat_1s_xor2_cal"]["fwer"]),
+     [("primal log-linear", g1["primal_fwer"], C["other"]), ("moment z-test", AG1["arms_alg4_fwer"], C["arms"])], g1["strat_1s_xor2_cal"]["fwer"]),
     ("Drift + 0.3% bursts", "three-body, 50 replicates",
      [("unstratified", g2_["fwer_unstratified_dd"], C["other"]),
-      ("in-window conditioning", g2_["fwer_inwindow_collider"], C["other"]),
-      ("quantile strata", g2_["fwer_quantile_disjoint"], C["other"])], g2_["canonical_1s_xor2_cal"]["fwer"]),
+      ("in-window", g2_["fwer_inwindow_collider"], C["other"]),
+      ("quantile strata", g2_["fwer_quantile_disjoint"], C["other"]),
+      ("moment z-test", AG2["arms_alg4_fwer"], C["arms"])], g2_["canonical_1s_xor2_cal"]["fwer"]),
     ("Rare events (detection rate 0.005)", "three-body, 50 replicates",
      [("marginal Wald", g3["naive_marginal_wald_fwer"], C["other"]),
-      ("unregularised delta Wald", g3["dmw_1s_pc0_fwer"], C["other"])], g3["strat_1s_xor2_cal"]["fwer"]),
+      ("unregularised delta Wald", g3["dmw_1s_pc0_fwer"], C["other"]),
+      ("moment z-test", AG3["arms_alg4_fwer"], C["arms"])], g3["strat_1s_xor2_cal"]["fwer"]),
     ("Y-error plaquette background", "three-body, 50 replicates",
      [("connected cumulant", g4["k3_bonf_bg_fwer"], C["other"])], g4["dd_bg_y4_cal"]["fwer"]),
     ("Willow geometry, 2% bursts", "three-body, 10 replicates",
@@ -143,7 +150,8 @@ assert (g1["primal_fwer"], g2_["fwer_quantile_disjoint"], g2_["inwindow_negative
 assert g6["all14_nonzero_null"]["dmw_1s_order4_cal"]["fwer"] == 0.35 and b2["o3_dmw_1s_exact_null996"]["fwer"] == 0.5
 
 POWER_ROWS = [
-    ("Rare signal, one sample", [("pseudocount Wald", g3["rare_power_dmw_1s_pc05"], C["other"])],
+    ("Rare signal, one sample", [("pseudocount Wald", g3["rare_power_dmw_1s_pc05"], C["other"]),
+                                ("moment z-test", AG3["arms_alg4_power"], C["arms"])],
      g3["rare_power_lrt_1s"]),
     ("Rare signal, two sample", [("pseudocount Wald", g3["rare_power_dmw_2s_pc05"], C["other"])],
      g3["rare_power_lrt_2s"]),
@@ -158,19 +166,17 @@ assert (g4["mix2_true_pass_frac"], g4["mix2_decoy_reject_frac"]) == (1.0, 1.0)
 
 # ======================================================================= legend
 OVERVIEW = ("How the method works, and how it behaves when its competitors are fed data designed to break them. Panels "
-            "a and c–f use exact algebra or simulated data; panel b uses one real distance-7 run from the final test set.")
+            "a and c–g use exact algebra or simulated data; panel b uses one real distance-7 run from the held-out test set.")
 LEGEND = [
     ("a)",
      "A detector error model adds faults modulo 2 (XOR). Even when only single and pairwise faults exist, the ordinary "
      f"('primal') three-way log-linear term is far from zero ({fs.minus(f'{TH0:.2f}')} at fault rate 0.005), and it "
-     "shifts as soon as the pairwise rates are slightly wrong (grey curve). Rotating the eight cell probabilities into "
-     "parity space with a Walsh–Hadamard transform gives a three-body weight w123 that is exactly zero for any "
-     "pairwise circuit, however miscalibrated (purple line, zero to machine precision)."),
+     "shifts as soon as the pairwise rates are slightly wrong (grey). In parity space (a Walsh–Hadamard transform) the "
+     "three-body weight w123 is exactly zero for any pairwise circuit, however miscalibrated (purple)."),
     ("b)",
      "Each curve tests one hypothesised interaction value w0: the solid line is the exact constrained profile "
      "likelihood-ratio statistic G², the dashed line is the symmetric quadratic (Wald) approximation. Where events "
-     "are rare and skewed the two disagree, and the Wald parabola understates the evidence against w0 = 0; on the "
-     "distant control they agree and stay small."),
+     "are rare and skewed, the Wald parabola understates the evidence against w0 = 0; on the distant control they agree."),
     ("c)",
      "To absorb drift and bursts without conditioning on the tested detectors (which creates collider bias), each "
      "shot is binned by time block and by the activity of stabilizers at least four lattice steps away (purple). "
@@ -179,12 +185,19 @@ LEGEND = [
      "Quantile–quantile plot of 2,024 null triples under drift and 0.3% bursts: points on the diagonal mean "
      "correct p-values. Only fixed-width distant strata stay on it (numbers are Bonferroni false positives)."),
     ("e)", "Family-wise error rate (chance of any false positive): grey, amber and vermilion dots are competing "
-     "methods, purple is this work (5–50 simulated replicates per test); the dashed line is the nominal 5%."),
+     "methods, purple is this work (5–50 simulated replicates per test); the dashed line is the nominal 5%. Sky blue "
+     "is the published moment-inversion z-test (Arms et al., Algorithm 4): it fails the first two tests (25 replicates) "
+     "and is over-cautious on rare events. On those 25 drift-and-burst replicates this work had 3 false alarms (0.12)."),
     ("f)", "Power to detect planted signals. All of d–f are controlled simulations chosen to trigger one failure "
      "mode each; real-data behaviour is in Fig. 2."),
+    ("g)", "A harder null: simulated Willow data that keep every single and pairwise fault but contain no three-body "
+     "fault (6,180 tests: 5,180 on neighbouring detectors, 1,000 on distant ones). Left, Bonferroni false positives; "
+     "right, share of each motif family above the 95% point (5% ideal). Only the likelihood-ratio tests have no false "
+     "positives; this work runs slightly high in the body (6.15%), and its largest value (16.67) is just below the "
+     "threshold (16.85)."),
 ]
 
-c = fs.Canvas(panel_h_mm=170, legend=LEGEND, overview=OVERVIEW,
+c = fs.Canvas(panel_h_mm=198, legend=LEGEND, overview=OVERVIEW,
               title="Fig. 1 | Parity-space weights and stratified profile likelihood stay calibrated where "
                     "standard estimators fail.")
 
@@ -201,9 +214,9 @@ for k, (x, y) in tri.items():
     A.text(x, y, str(k), ha="center", va="center", fontsize=ANNOT_PT, fontweight="bold", zorder=4)
 A.text(12, 4.0, "three detectors", ha="center", fontsize=ANNOT_PT, color=INK)
 A.text(12, 7.3, "single + pairwise faults only", ha="center", fontsize=SMALL_PT, color=MUTED)
-A.text(12, 29.5, "faults combine by XOR", ha="center", fontsize=SMALL_PT, color=MUTED, style="italic")
-fs.arrow(A, 20, 13, 27, 8.5, color=MUTED)
-fs.arrow(A, 20, 24, 27, 31.5, color=MUTED)
+A.text(12, 35.5, "faults combine by XOR", ha="center", fontsize=SMALL_PT, color=MUTED, style="italic")
+fs.arrow(A, 18, 13, 23, 9.5, color=MUTED)
+fs.arrow(A, 18, 25.5, 21.5, 31.5, color=MUTED)
 
 # primal cell table (log p) inset
 ax1 = c.ax(2 + 31, 7 + 1.5, 26, 13)
@@ -281,16 +294,16 @@ c.text(157, 49.5, f"blocks × {CFG['n_act_bins']} fixed-", fontsize=SMALL_PT, co
 c.text(157, 52.5, "width activity bins", fontsize=SMALL_PT, color=INK)
 
 # ---------------------------------------------------------------- (b) exemplar curves
-c.label("b", 1, 61, "Profile likelihood vs Wald parabola on five real Willow exemplars")
+c.label("b", 1, 57, "Profile likelihood vs Wald parabola on five real Willow exemplars")
 bw, gap, x0 = 28.6, 5.6, 9
 for i, (key, name, sub, col) in enumerate(EXEMPLARS):
     e = EX["exemplars"][key]
     w = np.array(e["w0_grid"]) * 1e3
     lrt, wald = np.array(e["g2_profile_lrt"]), np.array(e["g2_wald_quadratic"])
-    ax = c.ax(x0 + i * (bw + gap), 71, bw, 26)
+    ax = c.ax(x0 + i * (bw + gap), 67, bw, 23)
     ax.plot(w, wald, color=MUTED, lw=0.8, ls="--", zorder=2)
     ax.plot(w, lrt, color=C["method"], lw=1.2, zorder=3)
-    ax.axvline(e["w_hat"] * 1e3, color=col, lw=0.6, ls=":", zorder=1)
+    ax.plot([e["w_hat"] * 1e3] * 2, [0, 0.72 * 1.18 * max(lrt.max(), wald.max())], color=col, lw=0.6, ls=":", zorder=1)
     ax.set_xlim(w.min(), w.max())
     ymax = max(lrt.max(), wald.max())
     ax.set_ylim(0, ymax * 1.18)
@@ -305,8 +318,8 @@ for i, (key, name, sub, col) in enumerate(EXEMPLARS):
     j0 = int(np.argmin(np.abs(np.array(e["w0_grid"])))) if key == "distant_ctrl_null" else 0
     if key == "distant_ctrl_null":
         txt = f"G²(0) = {e['g2_at_w0_eq_0']:.2f}"
-        ax.text(0.03, 0.93, txt, transform=ax.transAxes, fontsize=SMALL_PT, color=C["method"], va="top")
-        ax.text(0.03, 0.80, "curves agree; small", transform=ax.transAxes, fontsize=SMALL_PT, color=MUTED, va="top")
+        ax.text(0.16, 0.93, txt, transform=ax.transAxes, fontsize=SMALL_PT, color=C["method"], va="top")
+        ax.text(0.16, 0.80, "curves agree", transform=ax.transAxes, fontsize=SMALL_PT, color=MUTED, va="top")
     else:
         ax.text(0.97, 0.93, f"profile G²(0) = {lrt[0]:,.0f}", transform=ax.transAxes, ha="right", va="top",
                 fontsize=SMALL_PT, color=C["method"], bbox=dict(fc="white", ec="none", pad=0.3))
@@ -317,12 +330,12 @@ for i, (key, name, sub, col) in enumerate(EXEMPLARS):
 leg_h = [Line2D([], [], color=C["method"], lw=1.2), Line2D([], [], color=MUTED, lw=0.8, ls="--"),
          Line2D([], [], color=INK, lw=0.6, ls=":")]
 c.fig.legend(leg_h, ["profile likelihood ratio (this work)", "Wald quadratic", r"estimate $\hat w$"],
-             loc="upper right", bbox_to_anchor=(c.fx(179), c.fy(60.2)), ncol=3, frameon=False, fontsize=SMALL_PT,
+             loc="upper right", bbox_to_anchor=(c.fx(179), c.fy(56.2)), ncol=3, frameon=False, fontsize=SMALL_PT,
              handlelength=1.8, columnspacing=1.2)
 
 # ---------------------------------------------------------------- (d) QQ
-c.label("d", 1, 106, "Null calibration under drift + bursts")
-Q = c.ax(10, 114, 36, 40)
+c.label("d", 1, 98, "Null calibration under drift + bursts")
+Q = c.ax(10, 106, 36, 40)
 n = SY["n_triples"]
 exp = -np.log10((np.arange(1, n + 1) - 0.5) / n)[::-1]
 for key, lab, col, ls in QQ_ARMS:
@@ -345,8 +358,8 @@ for key, lab, col, ls in QQ_ARMS:
            fontweight="bold" if "canonical" in key else "normal", clip_on=False)
 
 # ---------------------------------------------------------------- (e) FWER dumbbell
-c.label("e", 70, 106, "Family-wise error rate across synthetic stress tests")
-E = c.ax(120, 114, 28, 46)
+c.label("e", 70, 98, "Family-wise error rate across synthetic stress tests")
+E = c.ax(120, 106, 28, 44)
 ny = len(FWER_ROWS)
 for i, (lab, sub, bases, ours) in enumerate(FWER_ROWS):
     y = ny - 1 - i
@@ -355,10 +368,11 @@ for i, (lab, sub, bases, ours) in enumerate(FWER_ROWS):
     for k, (bn, bv, bc) in enumerate(bases):
         E.plot(bv, y + (k - (len(bases) - 1) / 2) * 0.16, "o", ms=3.2, mfc=bc, mec="white", mew=0.3, zorder=3)
     E.plot(ours, y, "o", ms=4.0, mfc=C["method"], mec="white", mew=0.4, zorder=4)
-    c.text(71, 114 + (i + 0.5) * 46 / ny - 2.4, lab, fontsize=SMALL_PT + 0.2, color=INK)
-    c.text(71, 114 + (i + 0.5) * 46 / ny + 0.2, ", ".join(b[0] for b in bases), fontsize=SMALL_PT - 0.5,
+    yt = 106 + (ny - 0.4 - y) / (ny + 0.2) * 44
+    c.text(71, yt - 2.3, lab, fontsize=SMALL_PT + 0.2, color=INK)
+    c.text(71, yt + 0.3, ", ".join(b[0] for b in bases), fontsize=SMALL_PT - 0.5,
            color=MUTED)
-    c.text(118.5, 114 + (i + 0.5) * 46 / ny - 1.0, f"{ours:.2f}", fontsize=SMALL_PT - 0.3, color=C["method"], ha="right")
+    c.text(117.5, yt - 0.9, f"{ours:.2f}", fontsize=SMALL_PT - 0.3, color=C["method"], ha="right")
 E.axvline(0.05, color=MUTED, lw=0.5, ls=(0, (2, 2)), zorder=0)
 E.set_ylim(-0.6, ny - 0.4)
 E.set_yticks([])
@@ -368,8 +382,8 @@ E.set_xticks([0, 0.5, 1])
 E.set_xlabel("family-wise error rate")
 
 # ---------------------------------------------------------------- (f) power
-c.label("f", 151, 106, "Power")
-Pw = c.ax(152, 114, 22, 38)
+c.label("f", 151, 98, "Power")
+Pw = c.ax(152, 106, 22, 36)
 npw = len(POWER_ROWS)
 for i, (lab, bases, ours) in enumerate(POWER_ROWS):
     y = npw - 1 - i
@@ -377,8 +391,10 @@ for i, (lab, bases, ours) in enumerate(POWER_ROWS):
     Pw.plot([min(xs), max(xs)], [y, y], color=C["faint"], lw=0.8, zorder=1)
     for bn, bv, bc in bases:
         Pw.plot(bv, y, "o", ms=3.2, mfc=bc, mec="white", mew=0.3, zorder=3)
-        Pw.text(bv, y - 0.22, f"{bv:.2f}", fontsize=SMALL_PT - 0.7, color=MUTED, ha="center", va="top")
-    Pw.plot(ours, y, "o", ms=4.0, mfc=C["method"], mec="white", mew=0.4, zorder=4)
+        arms = bc == C["arms"]
+        Pw.text(bv + (0.02 if arms else 0), y - 0.22, f"{bv:.2f}", fontsize=SMALL_PT - 0.7, color="#1F78B4" if arms else MUTED,
+                ha="left" if arms else ("right" if bv == 0.89 else "center"), va="top")
+    Pw.plot(ours, y, "o", ms=4.0, mfc=C["method"], mec="white", mew=0.4, zorder=4, clip_on=False)
     Pw.text(ours + 0.07, y, f"{ours:.2f}", fontsize=SMALL_PT - 0.7, color=C["method"], ha="left", va="center")
     Pw.text(0.0, y + 0.30, lab, fontsize=SMALL_PT - 0.5, color=INK, va="bottom")
 Pw.set_ylim(-0.6, npw - 0.2)
@@ -388,17 +404,54 @@ Pw.set_xlim(0, 1.0)
 Pw.spines["bottom"].set_bounds(0, 1)
 Pw.set_xticks([0, 0.5, 1])
 Pw.set_xlabel("power")
-c.text(152, 158.5, "Witness barrier: 100% of planted", fontsize=SMALL_PT - 0.3, color=C["method"])
-c.text(152, 161.3, "three-body terms kept, 100% of", fontsize=SMALL_PT - 0.3, color=C["method"])
-c.text(152, 164.1, "burst decoys rejected", fontsize=SMALL_PT - 0.3, color=C["method"])
+c.text(152, 150.5, "Witness barrier: 100% of planted", fontsize=SMALL_PT - 0.3, color=C["method"])
+c.text(152, 153.1, "three-body terms kept, 100% of", fontsize=SMALL_PT - 0.3, color=C["method"])
+c.text(152, 155.7, "burst decoys rejected", fontsize=SMALL_PT - 0.3, color=C["method"])
 
 # method key for e-f
 kh = [Line2D([], [], ls="", marker="o", ms=4, mfc=C["method"], mec="white"),
       Line2D([], [], ls="", marker="o", ms=3.2, mfc=C["poolw"], mec="white"),
       Line2D([], [], ls="", marker="o", ms=3.2, mfc=C["finew"], mec="white"),
+      Line2D([], [], ls="", marker="o", ms=3.2, mfc=C["arms"], mec="white"),
       Line2D([], [], ls="", marker="o", ms=3.2, mfc=C["other"], mec="white")]
 c.fig.legend(kh, ["this work (stratified profile LRT)", "pooled delta-method Wald", "fine-stratified delta-method Wald",
-                  "other baselines"], loc="upper left", bbox_to_anchor=(c.fx(70), c.fy(166.5)), ncol=4,
-             frameon=False, fontsize=SMALL_PT, handletextpad=0.2, columnspacing=0.9)
+                  "moment z-test (Arms et al. Alg. 4)", "other"], loc="upper right",
+             bbox_to_anchor=(c.fx(179), c.fy(158.2)), ncol=5, frameon=False, fontsize=SMALL_PT, handletextpad=0.2,
+             columnspacing=0.8)
+
+# ---------------------------------------------------------------- (g) pairwise-only local null
+LN = fd.up()["R5_local_null_and_bootstrap"]["pairwise_local_null"]
+NULL_EST = [("strat_lrt", "stratified profile LRT (this work)", C["method"]), ("unstrat_lrt", "unstratified profile LRT", C["other"]),
+            ("pooled_dmw", "pooled delta-method Wald", C["poolw"]), ("arms_alg4", "moment z-test (Arms et al. Alg. 4)", C["arms"]),
+            ("strat_dmw", "fine-stratified delta-method Wald", C["finew"])]
+NULL_FAM = [("A1_same_3r", "same check,\n3 rounds"), ("A2_same_gap", "same check,\ngap"), ("A3_nbr_3r", "neighbour,\n3 rounds"),
+            ("B1_spatial_t0", "spatial,\none round"), ("B2_spatiotemp_t01", "spatial,\ncross-round"),
+            ("C_distant_ctrl", "distant\ncontrols")]
+assert sum(LN["by_family"][f]["strat_lrt"]["n"] for f, _ in NULL_FAM) == 6180
+c.label("g", 1, 163, "Pairwise-only null on simulated Willow geometry: no three-body fault exists")
+H = c.ax(43, 171, 33, 20)
+for i, (k, lab, col) in enumerate(NULL_EST):
+    y = len(NULL_EST) - 1 - i
+    s = LN["overall_6180"][k]
+    H.barh(y, s["bonf_hits"], height=0.62, color=col, lw=0)
+    H.text(s["bonf_hits"] + 0.8, y, f"{s['bonf_hits']}", va="center", fontsize=SMALL_PT, color=INK)
+    H.text(-0.8, y, lab, va="center", ha="right", fontsize=SMALL_PT, fontweight="bold" if i == 0 else "normal",
+           color=C["method"] if i == 0 else INK)
+H.set_yticks([])
+H.set_xlim(0, 42)
+H.set_xlabel("false positives among 6,180 tests", fontsize=AX_LABEL_PT)
+W = c.ax(92, 168, 76, 20)
+for k, lab, col in NULL_EST[::-1]:
+    v = [LN["by_family"][f][k]["body_pct"] for f, _ in NULL_FAM]
+    W.plot(range(6), v, "o-", color=col, ms=3.6 if k == "strat_lrt" else 2.8, lw=1.1 if k == "strat_lrt" else 0.6,
+           mec="white", mew=0.3, zorder=4 if k == "strat_lrt" else 3)
+W.axhline(5, color=MUTED, lw=0.5, ls=(0, (2, 2)), zorder=1)
+W.text(5.35, 5.0, "5% ideal", fontsize=SMALL_PT - 0.2, color=MUTED, va="center", ha="left", clip_on=False)
+W.set_xlim(-0.3, 5.3)
+W.set_ylim(0, 17)
+W.set_yticks([0, 5, 10, 15])
+W.set_xticks(range(6))
+W.set_xticklabels([f"{lab}\n({LN['by_family'][f]['strat_lrt']['n']:,})" for f, lab in NULL_FAM], fontsize=SMALL_PT)
+W.set_ylabel("% above 95% point", fontsize=AX_LABEL_PT)
 
 c.save("fig1_mechanism_calibration")

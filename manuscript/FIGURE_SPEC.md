@@ -83,12 +83,13 @@
 
 ## Section 2 — Visual Design, Legend & Audit Sign-Off (Owner: Claude Opus)
 
-*Delivered at `M2` (Claude Opus, 2026-12-10). The legend under each figure is baked into its PNG/PDF and is the
+*Delivered at `M2` (Claude Opus, 2026-12-10); regenerated 2026-12-11 for the R1–R9 upgrades (base `a3bb8b5`). The legend under each figure is baked into its PNG/PDF and is the
 authoritative text; it lives in the `LEGEND` list of each script. This section records the design, the data each
 panel reads, and the checks behind the sign-off.*
 
 ### 2.0 Build, Toolkit & Determinism
-- **Scripts:** `scripts/plot_fig1.py` … `plot_fig4.py`, `scripts/plot_edfig1_governance.py`; shared style
+- **Scripts:** `scripts/plot_fig1.py` … `plot_fig4.py`, `plot_fig5_external_ood.py`,
+  `plot_fig6_decoding.py`, and the repository-only `plot_process_governance.py`; shared style
   `scripts/figstyle.py` (adapted from `weft-repair`: Arial, 180 mm width, mm layout `Canvas`, legend at axis-label
   size 6.5 pt below each image, all in-figure text ≥ 5 pt); shared loaders `scripts/figdata.py`.
 - **Run:** `cd scripts && python plot_figN.py` with any Python providing `numpy`, `scipy`, `matplotlib` (built with
@@ -97,19 +98,19 @@ panel reads, and the checks behind the sign-off.*
 - **Determinism:** fixed PDF/PNG metadata and `svg.hashsalt`, no randomness. Re-running reproduces PDF and PNG
   byte for byte (checked on Fig. 3).
 - **Literal guard:** `figdata.assert_literals()` runs on import and recomputes from `results/` every number a legend
-  quotes (H1 counts, `crit48 = 10.752`, `d5` body `86/2,000`, baseline means/hits/max, H2 failure values, H3 CIs,
+  quotes (with `assert_upgrade_literals()` for R2–R7 and `assert_decoding_literals()` for R6; H1 counts, `crit48 = 10.752`, `d5` body `86/2,000`, baseline means/hits/max, H2 failure values, H3 CIs,
   hotspot counts and `9.95`, top-10 minimum `281.5`). A stale number stops the build.
 - **Palette (CVD-safe, semantic, fixed across figures):** this estimator purple `#5E3C99`; pooled Wald orange
   `#E69F00`; fine-stratified Wald vermilion `#D55E00`; circuit-supported green `#009E73`; circuit-forbidden blue
-  `#0072B2`; hotspots pink `#CC79A7`; controls/post hoc greys. Failure = vermilion open markers; post hoc = grey dashed.
+  `#0072B2`; hotspots pink `#CC79A7`; Arms et al. moment z-test sky blue `#56B4E9`; controls/post hoc greys. Failure = vermilion open markers; post hoc = grey dashed.
 - **Two numerical notes for M3/M5:**
   1. The body threshold is the exact quantile `chi2.isf(0.05, 1) = 3.8415`. With a rounded 3.84 the `d5` count
      becomes 87, because one control sits at G² = 3.84043. The figures use the exact quantile and show 86.
   2. The cache key `strata_occupancy_4x4` holds 4 time blocks × 15 distant-activity bins (60 strata). Fig. 2d
      plots and labels it as 4 × 15.
 
-### Figure 1 — `figures/fig1_mechanism_calibration.{pdf,png}` (180 × 226 mm)
-*Title:* Parity-space weights and stratified profile likelihood stay calibrated where primal and Wald-type tests fail.
+### Figure 1 — `figures/fig1_mechanism_calibration.{pdf,png}` (180 × 268 mm)
+*Title:* Parity-space weights and stratified profile likelihood stay calibrated where standard estimators fail.
 - **a** Pairwise XOR triangle schematic (p = 0.005): primal θ123 = −9.48 against parity-space w123 ≡ 0, with the
   miscalibration curve. Exposes the Walsh–Hadamard mechanism. Source: `v05_canonical_gates.json` (gate 0).
 - **b** Profile-LRT deviance vs Wald parabola on the 5 real exemplars (`exemplar_tables_and_profile_lrt_curves`).
@@ -120,9 +121,13 @@ panel reads, and the checks behind the sign-off.*
 - **e** FWER dumbbell across the synthetic stress gates (primal 1.00, quantile-disjoint 0.98, in-window collider …).
 - **f** Power, including the three-state leakage gate (`v01_qec_oracle_gate.json` gate 5, binarised arms vs
   three-state model), with the witness-barrier caveat: local bursts inside the halo cannot be quarantined.
+- **g (2026-12-11, R5)** Pairwise-only null on simulated Willow geometry: Bonferroni false positives among 6,180 tests
+  (0 stratified LRT, 0 unstratified LRT, 8 pooled Wald, 12 Arms et al., 38 fine-stratified Wald) and body share per
+  motif family. The legend gives this work's 6.15 % body and maximum 16.67 against the threshold 16.85.
+- Arms et al. Algorithm 4 added to e and f (R2). The legend gives this work's 3/25 false alarms on the same replicates.
 - Caveat preserved: synthetic parameters are labelled as controlled simulations.
 
-### Figure 2 — `figures/fig2_landscape_contrast.{pdf,png}` (180 × 248 mm)
+### Figure 2 — `figures/fig2_landscape_contrast.{pdf,png}` (180 × 265 mm)
 *Title:* All 44 Willow runs are burst-free, and on held-out runs the stratified profile likelihood removes
 fine-stratification inflation (calibration, not superiority).
 - **a (mandatory panorama)** 44-run × stabilizer heatmaps (distance 7, 48; distance 5, 24) with
@@ -130,8 +135,8 @@ fine-stratification inflation (calibration, not superiority).
 - **b** Lattice rate maps with hotspot outlines.
 - **c** Per-shot activity histograms: 6 real runs against the 2 % injected burst. **d** Strata occupancy (4 × 15),
   real vs burst. Together they show why none of the 44 runs is burst-active (all `frac_gt_2x_med = 0`).
-- **e** Burst-injection stress on the real distance-7 X 50-cycle run: pooled Wald 100/200 → 198/200; pooled LRT
-  118/199; unstratified two-sample 72/192; fine-stratified Wald 1/0; this work 0/0.
+- **e (2026-12-11, R7)** Downward burst sweep, 0–2 % of shots, 600 controls per level (200 at 0 %), five estimators.
+  Tests without strata fail from 0.5–1 %; both stratified tests hold. The earlier 5 % result is kept as a note.
 - **f (mandatory competitor contrast, `[T12-S18](c)`)** QQ of 2,000 held-out controls per patch for this
   estimator, fine-stratified Wald and pooled Wald. Annotations: body exceedance d7 85/2,000 (4.25 %), d5
   **86/2,000 = 4.30 %**; fine-stratified 8.70 % / 7.30 %, Bonferroni hits 3 / 2, max 24.567 / 20.39; pooled Wald
@@ -143,8 +148,8 @@ fine-stratification inflation (calibration, not superiority).
   held-out data confirm calibration and the removal of fine-stratified inflation, not an advantage over pooled Wald.
   Burst robustness is shown only by the injection in (e).
 
-### Figure 3 — `figures/fig3_order4_attribution.{pdf,png}` (180 × 220 mm)
-*Title:* The four-body/three-body ratio separates Y-error plaquettes from circuit-forbidden motifs.
+### Figure 3 — `figures/fig3_order4_attribution.{pdf,png}` (180 × 228 mm)
+*Title:* The four-body/three-body ratio separates Y-error plaquettes from circuit-forbidden cross-round motifs.
 - **a** Lattice with 25 same-round plaquettes on 7 data qubits and 9 enclosing quads. Quad icons around one data
   qubit are taken from the manifest; the plot asserts that supported ⇔ `w4_si_ref > 0`.
 - **b** Per-quad R4/3 strips with bootstrap CIs at the pre-named 170-cycle round: X 0.7628 vs 0.2504, Z 0.7629 vs
@@ -157,9 +162,11 @@ fine-stratification inflation (calibration, not superiority).
   (14.404), 0/1,000 ≥ 20.
 - **f (remaining-physics surfacing)** G² ≥ 20 counts per family per run. This shows the mid-cycle schedule split:
   SI > 0 25/25 against SI = 0 49–58/75.
+- **d, right (2026-12-11, R3)** The same quads as fault probabilities: plaquettes 0.00527 / 0.00505 against 0.00187 in
+  the model; enclosing quads 0.000225 / 0.000190 against zero.
 - Scope `[T12-S18](d)`: one pre-named round, 25 vs 9 quads, 7 data qubits, shot-cluster bootstrap.
 
-### Figure 4 — `figures/fig4_replication_and_failure.{pdf,png}` (180 × 225 mm)
+### Figure 4 — `figures/fig4_replication_and_failure.{pdf,png}` (180 × 245 mm)
 *Title:* Circuit-forbidden triples and hotspots replicate on held-out data; cross-basis stability of
 circuit-supported weights does not.
 - **a** Chip map: frozen top-10 triples, hotspots 0/26 (filled) and 13/14 (dashed, descriptive), post hoc sites in grey
@@ -176,12 +183,18 @@ circuit-supported weights does not.
   (0.893 / 0.974 / 0.988; the 250-cycle cluster 28/34/35/38 is not a single motif).
 - **f** Circuit-forbidden triples: this estimator keeps r ≈ 0.95 while the naive cumulant drops to 0.70–0.81 at
   210–250 cycles.
-- The decoder-prior Z asymmetry (4/10) is omitted from the main figures; it appears only in ED Fig. 1 as the
-  narrowed S7 arm.
+- **b, right (2026-12-11, R3)** Fault probability of each triple, with 95 % interval and range over runs.
+- **g (2026-12-11, R5)** Shot-block bootstrap variance inflation, including the circuit-supported triples
+  (median 2.28 / 2.11, maximum 25.4), which are the worst class.
+- The decoder-prior Z asymmetry (4/10) is omitted from the main figures.
 
-### Extended Data Fig. 1 — `figures/edfig1_governance.{pdf,png}` (180 × 219 mm; OOD sync 2026-12-10; M5 relabel)
-*Title:* The research and audit cycle behind this paper (Track 12, WEFT-QEC, 7–10 December 2026).
-Procedural context for Methods §4.1 and Extended Data Note 1. Repository names are deliberately kept here.
+### Repository Process Diagram — `figures/process_governance.{pdf,png}` (206 × 221 mm; repository only)
+*Title:* Repository Process Diagram | Research, audit and split timeline.
+Never embedded in the manuscript PDF and never cited in its prose; the PDF build asserts this. Replaces the former
+`edfig1_governance` files. Repository names are deliberately kept here.
+- **Added 2026-12-11:** a DOMAIN FIT column (R1–R9 review, R2–R7 results `13933e4`, R6 pre-registration `901a655`, R6
+  run `98d190e`), a seal lane for the logical flips of the 10 distance-7 test runs, and the lowering of the R6
+  agreement guard from 85 % to 65 % after pre-registration (`c42a800`). Panels are now a (inquiry lines), b (rail), c (data tiers).
 - **Layout:** a single rail across five columns (SANDBOX → AUDIT 1 → VAL_DEV → VAULT_FINAL → MODE C) with:
   - version nodes;
   - 6 audit circles (vermilion = NO-GO, black = GO/VERIFIED), each with a steer waffle (filled = BLOCKING,
@@ -195,7 +208,7 @@ Procedural context for Methods §4.1 and Extended Data Note 1. Repository names 
     the Route 1 bound ≤ 1.60, post hoc H2 localisation, and the literal corrections 10.752 / 4.30 %;
   - seal lanes: DEV open; VAL_DEV and VAULT_FINAL sealed → one look → spent; Sycamore `6804040` + 72Q repetition
     `13273331` hatched (sealed, 0 files) through AUDITs 1–3, then a white dot and grey fill ("read once afterwards,
-    outside the repository"); 72Q surface-code sets 1/2 and all logical-flip files hatched throughout (0 files);
+    outside the repository"); 72Q surface-code sets 1/2 hatched throughout (0 files);
   - **post-AUDIT 3 external leg (re-gen round):** a dashed branch hanging *below* the MODE C column, deliberately off
     the confirmatory rail: PI authorises separate check → padlock "pre-reg. `dc05636`" → "one pass · 14 runs
     `30fb235`" → Figure 5 (box relabelled at M5). The legend states that this was a new PI authorisation after the audits
@@ -215,7 +228,7 @@ Procedural context for Methods §4.1 and Extended Data Note 1. Repository names 
   001–015) and the steer-kind grouping. The kind grouping is the figure author's own reading and is labelled as
   such in the legend.
 
-### Figure 5 — `figures/fig5_external_ood.{pdf,png}` (180 × 256 mm; promoted from Extended Data Fig. 2 at M5)
+### Figure 5 — `figures/fig5_external_ood.{pdf,png}` (180 × 248 mm; promoted from Extended Data Fig. 2 at M5)
 *Title:* Post-audit, descriptive zero-tuning transfer to two other Google processors: calibrated controls and
 strong unmodelled local correlations. The first legend sentence states that the check is kept strictly separate
 from the closed Willow 105-qubit confirmatory results of Figs 2–4.
@@ -261,7 +274,17 @@ grey. Estimator colours are the same as in the main figures.
   both ranges. Suggested draft wording: "all 28/28 stabilizers in every run exceeded threshold (statistics 594.8 to
   33,043.5; per-run maxima 23,705.4 to 33,043.5)."
 
-### Main Figures 1–4 — re-gen round decision (2026-12-10)
+### Figure 6 — `figures/fig6_decoding_validation.{pdf,png}` (180 × 187 mm; 2026-12-11)
+*Title:* Relearned pairwise rates, plus a few confirmed four-detector faults, lower logical error on held-out runs.
+Built by `scripts/plot_fig6_decoding.py` from `results/r6_decoding_validation_results.json` only.
+- **a** Overall logical error rate of all nine models, with Google's archived decoder (0.2889) as a reference line; it
+  is below all nine (best 0.2939). **b** The same by basis and number of cycles.
+- **c** Change in logical errors per run for the six hyperedge additions: four-body alone helps in 9/10 runs;
+  three-body additions harm every Z run.
+- **d** Shots fixed and broken, net change and McNemar p. The legend says p is not corrected for six comparisons and
+  that no model was singled out in advance.
+
+### Main Figures 1–4 — re-gen round decision (2026-12-10; superseded on 2026-12-11)
 Left unchanged, byte-identical to `5eb18f9`. An external-calibration inset in Fig. 2 would add a fourth regime to
 an already eight-panel figure. It would also put post-audit, descriptive numbers next to the held-out final-test
 contrast that `[T12-S18](c)` scopes, blurring the Willow 105-qubit confirmatory boundary. Extended Data Fig. 2 carried
@@ -302,6 +325,9 @@ the external comparison on its own; at M5 it was promoted to Figure 5, still a s
       Sycamore noise stated as ~2.1× Willow 105-qubit detection fraction (matches draft). No US spellings or
       e-notation in rendered text (only code). All six PNGs inspected; renders byte-identical on repeat;
       leak sweep 0 on Figs 1–5; `assert_literals()` ok; integrity 21/21, 0 sealed-vault filenames.
+- [x] **R1–R9 round (2026-12-11, `a3bb8b5` →):** Figs 1–5 updated, Fig. 6 built, process diagram moved out of the paper.
+      All seven PNGs and all 32 PDF pages inspected; every figure assertion passes; integrity 21/21, 0 sealed-vault
+      filenames. Checklist items above that mention ED Fig. 1 or ED Fig. 2 describe earlier rounds.
 - **Open after M5 (see `manuscript/review_m5_opus.md`):** the draft's single-window wording (stratified LRT body
   7.62 % called "finite-sample variance"), the "across chip generations" framing, and the Sycamore control-family
   hit count need prose changes, not figure changes. Wagner et al. (*Quantum* 2022) is not cited in any figure; the

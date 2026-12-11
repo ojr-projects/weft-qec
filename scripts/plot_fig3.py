@@ -9,6 +9,8 @@
      validation holdout (90 cycles, val_dev_audit2_results.json) and the confirmatory final-test round (170 cycles).
   d  Share of three-body weight carried by the tested four-detector term, and the first-order algebra
      R_{4/3} = q + O(eps) (v05_willow_dev_unified.json: part3_ratio_algebra_only; algebra only, no mechanism claim).
+     Right: physical fault probability of the same quads beside the reference circuit model
+     (r2_r4_r5_r7_upgrades_results.json: R3_effect_sizes.h3_r170_order4).
   e  Four-body G2 landscape over all 275 quads x 10 final-test distance-7 runs (vault_final_audit3_sidecar.json).
   f  Quads with G2 >= 20 per family and run.
 
@@ -56,8 +58,8 @@ for b in "XZ":
 assert (R43["X_primary"]["diff_D1_minus_B2"], R43["Z_primary"]["diff_D1_minus_B2"]) == (0.5124, 0.5464)
 
 REPL = [("development", "50", MAN["dev_r43_reference"], C["dev"]),
-        ("validation holdout", "90", fd.vd()["results"]["r43_unified"], C["val"]),
-        ("final test", "170", R43, C["test"])]
+        ("validation", "90", fd.vd()["results"]["r43_unified"], C["val"]),
+        ("held-out test", "170", R43, C["test"])]
 
 ALG = fd.uni()["part3_ratio_algebra_only"]["rows"]
 
@@ -94,16 +96,19 @@ LEGEND = [
      "one data qubit (solid = round t, pale = round t+1). The circuit's mid-cycle Hadamard on data qubits means only "
      "two groups are produced by the standard noise model (teal); the other five have model weight exactly zero (blue)."),
     ("b)",
-     "R4/3 for each quad on the single 170-cycle test round (final test set), with bootstrap mean and 95% interval "
+     "R4/3 for each quad on the single 170-cycle round of the held-out test set, with bootstrap mean and 95% interval "
      "(resampling shots in clusters). Y-error plaquettes sit near 0.76; quads enclosing circuit-forbidden triples near "
      "0.2–0.25."),
     ("c)",
-     "The difference is the same in the development, validation and final data; only the 170-cycle round is the "
+     "The difference is much the same in the development, validation and test data; only the 170-cycle round is the "
      "formal test."),
     ("d)",
      "About three-quarters of the circuit-forbidden three-body weight is not explained by the tested four-detector "
      "term. The inset is the exact first-order algebra (R4/3 = q when a four-detector event flips each detector with "
-     "probability q); it explains the ratio's meaning and is not a claim about which physical mechanism produces it."),
+     "probability q); it explains the ratio's meaning and is not a claim about which physical mechanism produces it. "
+     "Far right, the same quads as physical fault probabilities (dot = mean, bar = range): plaquettes occur almost three "
+     "times as often as the reference circuit model assumes (diamond); enclosing quads are about 25 times rarer still, but "
+     "the model gives them exactly zero."),
     ("e)",
      "Every four-body test on the 10 held-out distance-7 runs (each dot one quad in one run). Distant controls never "
      "reach G² = 20 (dashed line; the Bonferroni line is dotted), all in-model quads do, and most not-in-model "
@@ -200,8 +205,8 @@ for i, (lab, m, (lo, hi), col, prim) in enumerate(rows):
     F.plot(m, y, "D" if prim else "o", ms=3.4 if prim else 2.6, mfc=col if col != C["dev"] else "#9A9A9A", mec="white", mew=0.3)
     F.text(0.585, y, f"{m:+.4f}".replace("-", "−"), fontsize=SMALL_PT - 0.4, va="center", color=INK if prim else MUTED,
            fontweight="bold" if prim else "normal")
-    c.text(2, 72 + (i + 0.5) * 34 / len(rows) - 1.3, lab, fontsize=SMALL_PT - 0.3, color=INK if prim else MUTED,
-           fontweight="bold" if prim else "normal")
+    c.text(2, 72 + (i + 0.4) * 34 / (len(rows) + 0.2) - 0.1, lab, fontsize=SMALL_PT - 0.3, color=INK if prim else MUTED,
+           fontweight="bold" if prim else "normal", va="center")
 F.set_yticks([])
 F.spines["left"].set_visible(False)
 F.set_xlim(0.40, 0.58)
@@ -211,7 +216,7 @@ F.set_xlabel("difference in R4/3 (95% CI)")
 c.text(2, 69.3, "bold = confirmatory test; others = context", fontsize=SMALL_PT - 0.3, color=MUTED)
 
 # ---------------------------------------------------------------- (d) share + algebra
-c.label("d", 66, 64, "How much of the three-body weight is four-body?")
+c.label("d", 66, 64, "How much of the three-body weight is four-body, and how often do such faults occur?")
 S = c.ax(84, 74, 28, 24)
 bars = [("plaquettes, X", R43["X_primary"]["D1_mean"], C["supp"]), ("plaquettes, Z", R43["Z_primary"]["D1_mean"], C["supp"]),
         ("enclosing, X", R43["X_primary"]["B2_quads_mean"], C["forb"]), ("enclosing, Z", R43["Z_primary"]["B2_quads_mean"], C["forb"])]
@@ -231,7 +236,7 @@ c.text(117, 101, "solid: share carried by the", fontsize=SMALL_PT - 0.3, color=I
 c.text(117, 103.8, "tested four-detector term", fontsize=SMALL_PT - 0.3, color=INK)
 c.text(117, 106.6, "hatched: not explained by it", fontsize=SMALL_PT - 0.3, color=INK)
 
-A = c.ax(121, 76, 14, 14)
+A = c.ax(121, 76, 13, 13)
 qq = [r["q"] for r in ALG]
 A.plot([0, 0.6], [0, 0.6], color=C["faint"], lw=0.6)
 A.plot(qq, [r["R43_exact"] for r in ALG], "o", ms=2.6, mfc=INK, mec="white", mew=0.3)
@@ -243,6 +248,34 @@ A.tick_params(labelsize=TICK_PT - 1)
 A.set_xlabel("flip prob. q", fontsize=SMALL_PT - 0.4, labelpad=0.5)
 A.set_ylabel("exact R4/3", fontsize=SMALL_PT - 0.4, labelpad=0.5)
 A.set_title("algebra only", fontsize=SMALL_PT - 0.4, pad=1, color=MUTED, style="italic")
+
+P4 = fd.up()["R3_effect_sizes"]["h3_r170_order4"]
+PA = c.ax(154, 74, 24, 24)
+for i, (b, key, col) in enumerate([("X", "d1_plaquettes_25", C["supp"]), ("Z", "d1_plaquettes_25", C["supp"]),
+                                   ("X", "b2_enclosing_quads_9", C["forb"]), ("Z", "b2_enclosing_quads_9", C["forb"])]):
+    s = P4[f"{b}/r170"][key]
+    y = 3 - i
+    PA.plot([s["min_p_hw"], s["max_p_hw"]], [y, y], color=col, lw=1.2, alpha=0.5, solid_capstyle="butt")
+    PA.plot(s["mean_p_hw"], y, "o", ms=3.6, mfc=col, mec="white", mew=0.3, zorder=3)
+    n = s["mean_p_hw"]
+    PA.text(n, y + 0.24, f"{n:.5f}" if n > 0.001 else f"{n:.6f}", fontsize=SMALL_PT - 0.5, color=col, ha="center", va="bottom")
+    PA.text(-0.03, y, ("plaquettes, " if i < 2 else "enclosing, ") + b, transform=PA.get_yaxis_transform(), ha="right",
+            va="center", fontsize=SMALL_PT - 0.5)
+    ref = s["mean_p_si1000"]
+    if ref > 0:
+        PA.plot(ref, y, "D", ms=3.0, mfc="white", mec=INK, mew=0.7, zorder=4)
+    else:
+        PA.text(8e-3, y, "model: 0", fontsize=SMALL_PT - 0.5, color=INK, ha="center", va="center")
+assert round(P4["X/r170"]["d1_plaquettes_25"]["mean_p_si1000"], 5) == 0.00187
+PA.text(1.75e-3, 2.5, "model\n0.00187", fontsize=SMALL_PT - 0.5, color=INK, ha="right", va="center", linespacing=0.95)
+PA.set_xscale("log")
+PA.set_xlim(4e-5, 2e-2)
+PA.set_xticks([1e-4, 1e-3, 1e-2])
+PA.set_xticklabels(["0.0001", "0.001", "0.01"])
+PA.set_ylim(-0.55, 3.65)
+PA.set_yticks([])
+PA.spines["left"].set_visible(False)
+PA.set_xlabel("fault probability", fontsize=SMALL_PT + 0.4)
 
 # ---------------------------------------------------------------- (e) order-4 landscape
 c.label("e", 1, 116, "Every four-body test on 10 held-out runs")

@@ -6,7 +6,8 @@
   c  Per-shot detection-fraction distributions: real runs vs 2% synthetic burst injection
      (cache: shot_activity_and_strata_occupancy); burst flags of all 44 runs asserted = 0.
   d  Occupancy of the 4 x 15 distant-witness strata, real vs burst-injected (same cache).
-  e  Burst-injection stress test on a real development run (v05_willow_dev_unified.json: part1_burst_stress_2pct_5pct).
+  e  Downward burst-injection sweep on a real development run (r2_r4_r5_r7_upgrades_results.json: R7) with the 5%
+     anchor (v05_willow_dev_unified.json: part1_burst_stress_2pct_5pct) and the published z-test contrast (R2).
   f  Null QQ of 2,000 + 2,000 held-out final-test distant-control triples, three estimators
      (vault_final_audit3_sidecar.json; frozen_dev_manifest_v05.json for control indices).
   g  Per-run mean G2 on the same controls, paired across estimators.
@@ -35,7 +36,7 @@ CA = fd.cache()
 PR = CA["per_stabilizer_marginal_rates"]
 assert PR["n_runs"] == 44 and len(PR["runs"]) == 44
 SPLIT_ORDER = {"dev": 0, "val_dev": 1, "vault_final": 2}
-SPLIT_NAME = {"dev": "development", "val_dev": "validation holdout", "vault_final": "final test"}
+SPLIT_NAME = {"dev": "development", "val_dev": "held-out validation", "vault_final": "held-out test"}
 SPLIT_COL = {"dev": C["dev"], "val_dev": C["val"], "vault_final": C["test"]}
 
 
@@ -60,13 +61,6 @@ assert len(FL) == 44 and all(v["frac_gt_2x_med"] == 0.0 for v in FL.values())
 SA = CA["shot_activity_and_strata_occupancy"]["runs"]
 BURST = fd.uni()["part1_burst_stress_2pct_5pct"]["burst_arms"]
 assert BURST["burst_2pct"]["anatomy"]["T_bulk"] == 49  # d7 X r50 development run
-BURST_ROWS = [
-    ("pooled profile LRT", "ctrl_o3_pooled_1s_w0", C["other"]),
-    ("unstratified two-sample", "ctrl_o3_unstrat_dd_RL", C["other"]),
-    ("pooled delta-method Wald", "ctrl_o3_unstrat_dmw_1s", C["poolw"]),
-    ("fine-stratified delta-method Wald", "ctrl_o3_strat_dmw_1s", C["finew"]),
-    ("stratified profile LRT (this work)", "ctrl_o3_strat_1s_w0", C["method"]),
-]
 assert (BURST["burst_2pct"]["ctrl_o3_unstrat_dmw_1s"]["hits_bonf"], BURST["burst_5pct"]["ctrl_o3_unstrat_dmw_1s"]["hits_bonf"]) == (100, 198)
 assert (BURST["burst_2pct"]["ctrl_o3_strat_1s_w0"]["hits_bonf"], BURST["burst_5pct"]["ctrl_o3_strat_1s_w0"]["hits_bonf"]) == (0, 0)
 
@@ -87,13 +81,13 @@ HOT_CONF, HOT_DESC = (0, 26), (13, 14)
 
 # ======================================================================= legend
 OVERVIEW = ("The whole dataset at a glance (a–d), then a head-to-head test of three estimators on held-out real data "
-            "(f–h), beside the one setting where they really differ, injected bursts (e).")
+            "(f–h), beside the one setting where the likelihood and pooled Wald tests really differ, injected bursts (e).")
 LEGEND = [
     ("a)",
-     "Every row is one run of Google's Willow processor (distance-7 patch left, distance-5 right; X and Z memory "
-     "experiments; 50 to 250 error-correction cycles; 50,000 shots each), every column one stabilizer; colour is how "
-     "often that stabilizer fires. The grey bar shows the data split of each run: development, validation or final "
-     "test (the last two held out). Triangles mark the hotspot stabilizers of Fig. 4 (filled = confirmed, open = "
+     "Every row is one run of Google's Willow processor (distance-7 patch left, 36 interior and 12 boundary stabilizers; "
+     "distance-5 right, 16 and 8; X and Z memory experiments; 50 to 250 error-correction cycles; 50,000 shots each), every column one stabilizer; colour is how "
+     "often that stabilizer fires. The grey bar shows the data split of each run: development, held-out validation "
+     "or held-out test. Triangles mark the hotspot stabilizers of Fig. 4 (filled = confirmed, open = "
      "descriptive only)."),
     ("b)", "The same rates averaged over runs and drawn where each stabilizer sits on the chip."),
     ("c)",
@@ -104,10 +98,14 @@ LEGEND = [
      "Shots per stratum (rows: time blocks; columns: activity of distant stabilizers). Bursts are pushed into the "
      "high-activity columns, where they are compared only with each other."),
     ("e)",
-     "False positives among 200 distant control triples on a real development run after injecting bursts into 2% "
-     "(light) or 5% (dark) of shots. Pooled estimators, including the pooled Wald test, break; stratified ones hold."),
+     "How many injected bursts it takes to break each test: share of 600 distant control triples wrongly flagged on a real "
+     "development run (200 at 0%), as the share of shots given a synthetic burst rises to 2%. Tests without strata fail from 0.5–1%; "
+     "both stratified tests hold. Real Willow runs sit at the far left (no shot above twice the median; in this run "
+     "0.040% of four-cycle windows above a 0.20 detection fraction). The published moment-inversion z-test (Arms et al.) runs hot even without bursts: "
+     "on 600 distance-7 development controls its mean G² is 1.81 (ideal 1) with one false positive, against 0.93 and none "
+     "for this work."),
     ("f)",
-     "The 20 held-out final-test runs, 200 distant control triples each, where no true signal is expected. Points on "
+     "The 20 held-out test runs, 200 distant control triples each, where no true signal is expected. Points on "
      "the diagonal mean correct p-values (numbers: Bonferroni hits, and the share of G² above 3.84, ideally 5%); this "
      "work and the pooled Wald test both sit on it, while the fine-stratified Wald test drifts above (too many small "
      "p-values)."),
@@ -125,7 +123,7 @@ c = fs.Canvas(panel_h_mm=186, legend=LEGEND, overview=OVERVIEW,
                     "test is calibrated while fine-stratified Wald is inflated.")
 
 # ---------------------------------------------------------------- (a) panorama heatmaps
-c.label("a", 1, 1, "Shape of the data: 44 runs × all bulk stabilizers")
+c.label("a", 1, 1, "Shape of the data: 44 runs × every interior and boundary stabilizer")
 TOP, H = 14, 48
 
 
@@ -155,8 +153,8 @@ def heat(x, w, M, runs, patch, show_rows):
             ax.text(k + {13: -0.7, 14: 0.7}.get(k, 0), -2.4, str(k), ha={13: "right", 14: "left"}.get(k, "center"),
                     va="bottom", fontsize=SMALL_PT - 0.6, color=C["hot"])
     ax.set_ylim(len(runs) - 0.5, -0.5)
-    ax.set_title("distance-7 patch (48 stabilizers)" if patch == fd.D7 else "distance-5 patch (24)",
-                 fontsize=SMALL_PT + 0.3, pad=12, color=INK, loc="right")
+    ax.set_title("distance-7 patch (36 interior + 12 boundary)" if patch == fd.D7 else "distance-5 patch (16 + 8)",
+                 fontsize=SMALL_PT + 0.3, pad=20, color=INK, loc="right")
     # split / basis strip
     s = c.ax(x - 4.2, TOP, 2.2, H)
     for i, r in enumerate(runs):
@@ -238,7 +236,7 @@ A.annotate("burst tail", (0.165, 2e-4), xytext=(0.175, 3e-2), fontsize=SMALL_PT,
 
 # ---------------------------------------------------------------- (d) strata occupancy
 c.label("d", 60, 84, "Distant-witness strata occupancy")
-for j, (key, title) in enumerate([("X/r170", "real run (final test)"), ("synthetic_2pct_burst_stress", "with 2% bursts")]):
+for j, (key, title) in enumerate([("X/r170", "real run (held-out test)"), ("synthetic_2pct_burst_stress", "with 2% bursts")]):
     occ = np.array(SA[key]["strata_occupancy_4x4"], float)
     assert occ.shape == (4, 15)
     occ = occ / occ.sum()
@@ -263,29 +261,43 @@ c.text(111, 95, "empty", fontsize=SMALL_PT - 0.5, color=MUTED)
 c.text(111, 98, "cells", fontsize=SMALL_PT - 0.5, color=MUTED)
 c.text(111, 101, "white", fontsize=SMALL_PT - 0.5, color=MUTED)
 
-# ---------------------------------------------------------------- (e) burst stress
-c.label("e", 120, 84, "Burst-injection stress test (real run)")
-B = c.ax(155, 94, 23, 28)
-for i, (lab, key, col) in enumerate(BURST_ROWS):
-    y = len(BURST_ROWS) - 1 - i
-    h2, h5 = BURST["burst_2pct"][key]["hits_bonf"], BURST["burst_5pct"][key]["hits_bonf"]
-    B.barh(y + 0.19, h2, height=0.36, color=col, alpha=0.45, lw=0)
-    B.barh(y - 0.19, h5, height=0.36, color=col, lw=0)
-    big = max(h5, h2) > 60
-    B.text(max(h5, h2) - 4 if big else max(h5, h2) + 5, y - 0.19 if big else y, f"{h2} / {h5}", va="center",
-           ha="right" if big else "left", fontsize=SMALL_PT - 0.5, color="white" if big else col, fontweight="bold" if big else "normal")
-    c.text(121, 94 + (i + 0.5) * 28 / len(BURST_ROWS) - 1.1, lab, fontsize=SMALL_PT - 0.2,
-           color=col if col != C["other"] else INK, fontweight="bold" if "this work" in lab else "normal")
-B.set_xlim(0, 200)
-B.set_xticks([0, 100, 200])
-B.set_yticks([])
-B.spines["left"].set_visible(False)
-B.set_ylim(-0.6, len(BURST_ROWS) - 0.4)
-B.set_xlabel("false positives (of 200)")
-c.text(121, 129.5, "light = 2% of shots, dark = 5% (distance-7 X run, 50 cycles)", fontsize=SMALL_PT - 0.4, color=MUTED)
+# ---------------------------------------------------------------- (e) downward burst sweep
+c.label("e", 120, 84, "How many bursts break each test?")
+SW = fd.up()["R7_burst_fraction_sweep"]
+DV = fd.up()["R2_field_baseline"]["dev_d7_controls_600"]
+assert (DV["strat_lrt"]["bonf_hits"], DV["arms_alg4"]["bonf_hits"]) == (0, 1)
+SW_ARMS = [("strat_dmw", "fine-stratified Wald", C["finew"], 0.9), ("unstrat_lrt", "unstratified LRT", C["other"], 0.9),
+           ("pooled_dmw", "pooled Wald", C["poolw"], 0.9), ("arms_alg4", "moment z-test\n(Arms et al.)", C["arms"], 1.1),
+           ("strat_lrt", "this work", C["method"], 1.5)]
+fr = np.array([r["burst_shot_frac"] for r in SW]) * 100
+xp = np.where(fr > 0, fr, 0.004)  # the un-injected level sits at the left edge of the log axis
+B = c.ax(131, 92, 32, 30)
+B.axvspan(0.003, 0.0055, color=C["band"], lw=0, zorder=0)
+for k, lab, col, lw in SW_ARMS:
+    y = [100 * r[k]["bonf_hits"] / r[k]["n"] for r in SW]
+    B.plot(xp, y, "o-", color=col, lw=lw, ms=2.8, mec="white", mew=0.3, zorder=4 if k == "strat_lrt" else 3,
+           clip_on=False)
+B.set_xscale("log")
+B.set_xlim(0.003, 2.2)
+B.set_ylim(-2, 100)
+B.set_xticks([0.004, 0.01, 0.1, 1])
+B.set_xticklabels(["0", "0.01", "0.1", "1"])
+B.set_xlabel("shots with an injected burst (%)")
+B.set_ylabel("controls wrongly flagged (%)")
+B.text(0.0062, 90, "real runs:\n0 of 2.2 million shots\nabove 2× median", fontsize=SMALL_PT - 0.3, color=INK, va="top")
+assert sum(1 for _ in FL) * 50000 == 2_200_000
+for k, lab, col, _ in SW_ARMS[1:4]:
+    y = 100 * SW[-1][k]["bonf_hits"] / SW[-1][k]["n"]
+    B.text(2.35, y, lab, fontsize=SMALL_PT - 0.2, color=col if col != C["arms"] else "#1F78B4", va="center", linespacing=0.95)
+B.text(2.35, 3, "this work &\nfine-strat. Wald: 0", fontsize=SMALL_PT - 0.2, color=C["method"], va="center", linespacing=0.95,
+       fontweight="bold")
+h5 = {k: BURST["burst_5pct"][v]["hits_bonf"] for k, v in (("pooled Wald", "ctrl_o3_unstrat_dmw_1s"),
+                                                         ("this work", "ctrl_o3_strat_1s_w0"))}
+c.text(131, 129.6, f"at 5% of shots: pooled Wald {h5['pooled Wald']}/200, this work {h5['this work']}/200", fontsize=SMALL_PT - 0.3,
+       color=MUTED)
 
 # ---------------------------------------------------------------- (f) QQ held-out controls
-c.label("f", 1, 134, "Head-to-head on held-out final-test controls (20 burst-free runs)")
+c.label("f", 1, 134, "Head-to-head on held-out test controls (20 burst-free runs)")
 for j, patch in enumerate([fd.D7, fd.D5]):
     Q = c.ax(11 + j * 44, 144, 32, 30)
     n = 2000

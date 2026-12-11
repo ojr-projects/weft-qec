@@ -303,6 +303,8 @@ def split_row(ln: str) -> list[str]:
         if ch == "\\" and not esc:
             esc = True
             continue
+        if esc and ch != "|":
+            cur += "\\"  # only \\| is a markdown escape here; keep TeX backslashes such as \\epsilon
         if ch == "|" and not esc:
             cells.append(cur.strip())
             cur = ""
@@ -323,7 +325,7 @@ def table_tex(caption: str, rows: list[list[str]], note: str | None, supp: bool)
     n = len(head)
     landscape = n >= 8 or (supp and n >= 7 and max(visible_len(c) for r in body for c in r) > 90)
     # sizes in an 11 pt article: \scriptsize 8 pt, \footnotesize 9 pt, \small 10 pt
-    fontcmd, fpt = (r"\scriptsize", 8.0) if landscape and n >= 9 else ((r"\footnotesize", 9.0) if supp or n >= 5
+    fontcmd, fpt = (r"\scriptsize", 8.0) if landscape and n >= 9 else ((r"\footnotesize", 9.0) if supp or n >= 4
                                                                         else (r"\small", 10.0))
     width_mm = (297 - 30) if landscape else (210 - 48)  # landscape pages use the 15 mm full-width-page margins
     # column widths: every column at least as wide as its longest word, then the remaining width shared out
@@ -342,14 +344,22 @@ def table_tex(caption: str, rows: list[list[str]], note: str | None, supp: bool)
         mx, mean = max(lens[j]), sum(lens[j]) / max(1, len(lens[j]))
         want.append(max((0.6 * mx + 0.4 * mean) * char_mm, minw[j]))
     avail = width_mm - n * pad
+    # the 1.30 floor is cautious; relax it before giving up, so one long word cannot starve the other columns
+    for relax in (1.0, 1.2 / 1.3, 1.1 / 1.3, 1.0 / 1.3):
+        if sum(minw) * relax < avail:
+            minw = [m * relax for m in minw]
+            break
     if sum(minw) >= avail:
         col_mm = [avail * m / sum(minw) for m in minw]
     elif sum(want) <= avail:
         col_mm = [avail * x / sum(want) for x in want]
     else:
-        extra = avail - sum(minw)
-        demand = [x - m for x, m in zip(want, minw)]
-        col_mm = [m + extra * d / sum(demand) for m, d in zip(minw, demand)]
+        # one common scale t <= 1 on demand, floored at the longest word, so no column is starved
+        lo, hi = 0.0, 1.0
+        for _ in range(60):
+            t = (lo + hi) / 2
+            lo, hi = (t, hi) if sum(max(m, t * x) for m, x in zip(minw, want)) <= avail else (lo, t)
+        col_mm = [max(m, lo * x) for m, x in zip(minw, want)]
     hs = [n * c / sum(col_mm) for c in col_mm]
     # busy detection: estimated wrapped line count per body cell (LM Roman mean advance ~0.48 em)
     lines = [math.ceil(visible_len(r[j]) * char_mm / max(col_mm[j], 1)) if j < len(r) else 1
@@ -358,8 +368,17 @@ def table_tex(caption: str, rows: list[list[str]], note: str | None, supp: bool)
     colspec = "".join(r">{\raggedright\arraybackslash\hsize=" + f"{h:.3f}" + r"\hsize}X" for h in hs)
     hdr = " & ".join(r"\textbf{" + inline(re.sub(r"^\*\*(.*)\*\*$", r"\1", c)) + "}" for c in head) + r" \\"
     sep = "\n\\busyrowsep\n" if busy else "\n"
-    body_tex = sep.join(" & ".join(inline(c) for c in r) + r" \\" for r in body)
+    # unbreakable row rule between the last three rows: a page break never strands one or two rows
+    keep = ("\n\\noalign{\\nobreak\\vskip0.6pt\\nobreak\\begingroup\\color{black!22}\\hrule height0.3pt\\endgroup"
+            "\\nobreak\\vskip0.6pt\\nobreak}\n")
+    trs = [" & ".join(inline(c) for c in r) + r" \\" for r in body]
+    cut = max(1, len(trs) - 2) if busy and len(trs) >= 5 else len(trs)
+    body_tex = sep.join(trs[:cut]) + "".join(keep + t for t in trs[cut:])
     cap = r"\textbf{" + inline(tie_last(caption if caption.endswith(".") else caption + ".")) + "}"
+    # Reserve the closing note's height in the running foot: if the note alone overflowed the page, longtable
+    # would push rows to the next page without repeating the header.
+    note_lines = math.ceil(visible_len(note) / (170 if landscape else 100)) if note else 0
+    reserve = r"\noalign{\vskip " + f"{11 * note_lines + 10}pt" + "}" if note else ""
     parts = []
     if landscape:
         parts.append(r"\newgeometry{top=15mm,bottom=15mm,left=15mm,right=15mm,footskip=8mm}\begin{landscape}")
@@ -369,8 +388,9 @@ def table_tex(caption: str, rows: list[list[str]], note: str | None, supp: bool)
               r"\caption*{\normalsize " + cap + r"}\\[-2pt]",
               r"\toprule", hdr, r"\midrule", r"\endfirsthead",
               r"\toprule", hdr, r"\midrule", r"\endhead",
+              r"\bottomrule", reserve, r"\endfoot",
               r"\bottomrule",
-              (r"\multicolumn{" + str(n) + r"}{@{}p{\linewidth}@{}}{\rule{0pt}{11pt}\footnotesize " + inline(note) + r"}\\"
+              (r"\multicolumn{" + str(n) + r"}{@{}m{\linewidth}@{}}{\rule{0pt}{11pt}\footnotesize " + inline(note) + r"}\\"
                if note else ""),
               r"\endlastfoot",
               body_tex,
@@ -537,6 +557,10 @@ def convert(md: str) -> tuple[str, dict]:
     tex = "".join(out)
     # 2.4.8 (vii): \busyrowsep present for every table whose body wraps
     assert all((b == (r"\busyrowsep" in t)) or not b for *_, b in stats["tables"] for t in [tex])
+    # vertically centred rows: X columns are m{...}, and no top-aligned p{...} column anywhere
+    assert r"\renewcommand{\tabularxcolumn}[1]{m{#1}}" in tex, "tabularxcolumn is not m{...}"
+    assert not re.search(r"\\(?:begin\{(?:xltabular|tabularx?|longtable)\}|multicolumn)[^\n]*[^a-z\\]p\{", tex), "p{...} column found"
+    assert "process_governance" not in tex and "edfig1" not in tex
     return tex, stats
 
 

@@ -1,9 +1,9 @@
-"""Extended Data Figure 1 — The research and audit cycle behind this paper (procedural context, not a result).
+"""Repository Process Diagram — research, audit and split timeline (repository documentation only; NEVER in the paper).
 
 One swim lane (Track 12, WEFT-QEC) on a shared column grid:
   SANDBOX (open climbing on DEV) -> AUDIT 1 (read-only GO gate, 3 passes) -> VAL_DEV (one locked look, AUDIT 2)
-  -> VAULT_FINAL (pre-unseal check, one look, then spent; AUDIT 3) -> post-promotion Mode C.
-Procedural context for Methods §4.1 and Extended Data Note 1. Deterministic.
+  -> VAULT_FINAL (pre-unseal check, one look, then spent; AUDIT 3) -> post-promotion Mode C -> R1-R9 domain-fit
+  recovery and the R6 Route A decoding check (901a655 -> 13933e4 -> 98d190e). Deterministic.
 
 Read from committed files and asserted (zero hand-typed counts):
   * every audit pass (header, date, verdict) and every numbered steer (ID, [BLOCKING]/[WORDING], pass that raised it,
@@ -133,51 +133,68 @@ for v in fd.cache()["per_stabilizer_marginal_rates"]["runs"].values():
     TIER_N[v["split"]] = TIER_N.get(v["split"], 0) + 1
 assert TIER_N == {"dev": 8, "val_dev": 16, "vault_final": 20}
 
+# =============================================================================== domain-fit recovery leg (2026-12-11)
+R6_PRE, UPG, R6_RUN, GUARD = "901a655", "13933e4", "98d190e", "c42a800"
+for a_, b_ in ((R6_PRE, UPG), (UPG, GUARD), (GUARD, R6_RUN)):
+    assert git("merge-base", "--is-ancestor", a_, b_).returncode == 0
+assert "splits/R6_DECODING_PREREG.md" in git("show", "--name-only", "--format=", R6_PRE).stdout.split("\n")
+assert "results/r2_r4_r5_r7_upgrades_results.json" in git("show", "--name-only", "--format=", UPG).stdout.split()
+assert "results/r6_decoding_validation_results.json" in git("show", "--name-only", "--format=", R6_RUN).stdout.split()
+_g = git("show", "--format=", GUARD).stdout
+assert "-    if agree_si < 0.85 or agree_rl < 0.85:" in _g and "+        or agree_si < 0.65" in _g
+R6 = fd.dec()
+assert len(R6["runs"]) == 10 and len(R6["overall_summary"]["arms"]) == 9
+R6_NET = R6["overall_summary"]["arms"]["pij_plus_weft_o4_a4"]["vs_base_pij"]["net_delta_errors"]
+_rev = (ROOT / "docs/audit/WEFT-QEC manuscript review steers for the driver agent.md").read_text(encoding="utf-8")
+assert all(f"R{k}" in _rev for k in range(1, 10))
+
 # =============================================================================== legend
 OVERVIEW = ("How the work was actually done, including every audit request and every claim that did not survive, read "
             "left to right along one shared column grid: free exploration on the development set (DEV); an external, "
             "read-only audit (AUDIT 1) whose GO was needed before the validation holdout (VAL_DEV) could be opened; one "
             "locked look at VAL_DEV (AUDIT 2); a pre-unseal check and one locked look at the final test set (VAULT_FINAL, "
-            "AUDIT 3), after which it counts as spent; then manuscript preparation. Modelling and code were AI-assisted "
-            "(Gemini Neon), every audit was by a separate model (Claude Fable) that read code and results but never "
-            "edited them, and repository names are kept so the logs can be traced; this is procedural context for "
-            "Methods 4.1 and Extended Data Note 1, not a result in its own right.")
+            "AUDIT 3), after which it counts as spent; then manuscript preparation and, on 11 December, a domain-fit review (R1–R9) with "
+            "a separately authorised decoding check (R6). Modelling and code were AI-assisted "
+            "(Gemini Neon), every audit was by a separate model (Claude Fable 5.2) that read code and results but never "
+            "edited them, and repository names are kept so the logs can be traced; this is "
+            "repository documentation, not part of the manuscript.")
 LEGEND = [
     ("a)",
      "Lines of inquiry above the rail: the confirmed hypotheses (black), the cross-basis hypothesis H2 (teal) and the "
      "claims narrowed on the way. Red × = failed on data; orange × = claim withdrawn or narrowed after an audit; grey "
      "ring = descriptive only or never run. Dots above each one-shot run are its pre-registered tests (filled = passed, "
-     "open red = failed, grey ring = reported but no longer tested)."),
+     "open red = failed, grey ring = reported but no longer tested). Far right, the outcome of the 11 December decoding check."),
     ("b)",
      f"The rail. Circles are the {len(passes)} audit passes; the small squares under each are the auditor's numbered "
      f"requests ('steers', {len(steers)} in total, T12-S1 to T12-S18, all parsed from the committed audit log). Square "
      f"colour = the kind of problem raised (our own grouping); filled = BLOCKING, the next step could not go ahead "
      f"until it was fixed ({N_BLOCK} of them); outline = WORDING, a change to how a result may be described. No steer "
-     f"was waived by the PI ({N_WAIVED} waivers). Padlocks mark SHA256 freezes."),
-    ("c)",
+     f"was waived by the PI ({N_WAIVED} waivers). Padlocks mark SHA256 freezes and pre-registrations. "
      "Labels hanging below the rail list internal-review bug fixes (purple triangles), further narrowings and the "
      "outcome of each one-shot run, in the order they happened. Hanging below the manuscript column (dashed) is one "
      "later external check on two other processors (Fig. 5): a new, separate PI authorisation after the audits closed, "
-     "not a waiver."),
-    ("d)",
+     "not a waiver. The last column is the domain-fit recovery; note that after the decoding check was pre-registered, the script's "
+     "agreement guard against Google's archived predictions was lowered from 85% to 65% (commit c42a800)."),
+    ("c)",
      "Data tiers: sealed (hatched), looked at once (white dot) and spent (black). No external archive was opened "
      "during the audits. Afterwards, only for the pre-registered external check, two archives were read once (grey) "
-     "from a cache outside the repository; the 72-qubit surface-code archives and every logical-flip file were never "
-     "opened."),
+     "from a cache outside the repository, and the logical flips of the 10 distance-7 test runs were read for the decoding "
+     "check, under its own PI authorisation. The 72-qubit surface-code archives were never opened."),
 ]
 
 c = fs.Canvas(panel_h_mm=160, legend=LEGEND, overview=OVERVIEW,
-              title="Extended Data Fig. 1 | The research and audit cycle behind this paper (Track 12, WEFT-QEC, "
-                    "7–10 December 2026).")
-A = c.blank(0, 0, 180, 160)
+              width_mm=206,
+              title="Repository Process Diagram | Research, audit and split timeline.")
+A = c.blank(0, 0, 206, 160)
 # panel letters in the left margin, one per legend paragraph (§2.4.1: a), b), c) also on Extended Data figures)
-for _l, _y in (("a", 15.0), ("b", 62.4), ("c", 77.0), ("d", 117.6)):
+for _l, _y in (("a", 15.0), ("b", 62.4), ("c", 117.6)):
     c.label(_l, 0.7, _y)
 
 # =============================================================================== columns
 COLS = [("SANDBOX", "open climbing on DEV · 7 Dec", 4, 52), ("AUDIT 1", "read-only review; GO needed · 8–10 Dec", 52, 100),
         ("VAL_DEV", "one locked look", 100, 122), ("VAULT_FINAL", "check, one look, then spent", 122, 160),
-        ("MODE C", "manuscript;\nexternal check", 160, 178)]
+        ("MODE C", "manuscript;\nexternal check", 160, 178),
+        ("DOMAIN FIT", "R1–R9 recovery · 11 Dec", 178, 204)]
 for i, (h, sub, x0, x1) in enumerate(COLS):
     if i % 2 == 0:
         A.add_patch(Rectangle((x0, 4), x1 - x0, 112, fc="#F2F2F2", ec="none", zorder=0))
@@ -185,8 +202,8 @@ for i, (h, sub, x0, x1) in enumerate(COLS):
     A.text((x0 + x1) / 2, 10.5, sub, ha="center", va="center", fontsize=F_TINY, color=MUTED)
 
 RAIL = 66
-A.plot([4, 178], [RAIL, RAIL], color=INK, lw=1.6, zorder=1, solid_capstyle="butt")
-A.annotate("", (179.5, RAIL), (177, RAIL), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.2, mutation_scale=6))
+A.plot([4, 204], [RAIL, RAIL], color=INK, lw=1.6, zorder=1, solid_capstyle="butt")
+A.annotate("", (205.5, RAIL), (203, RAIL), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.2, mutation_scale=6))
 
 
 def node(x, text, fc="#FFF3D6", ec="#9A5B00", w=8.4, h=6.2, color=INK, bold=True):
@@ -261,7 +278,17 @@ node(146.5, f"VAULT\n{TIER_N['vault_final']} runs", fc=INK, ec=INK, color="white
 dots(146.5, RAIL - 13.5, LED_F, extra=True)
 audit(155.5, "A3", "A3")
 node(165, "promote\n21/21\nSHA256", fc="#E8F5EF", ec=GREEN, w=8.6, h=8.0)
-node(173.5, "M1–M4\n(this\nfigure)", fc="#E8F5EF", ec=GREEN, w=8.0, h=8.0)
+node(173.5, "M1–M6\nmanu-\nscript", fc="#E8F5EF", ec=GREEN, w=7.6, h=8.0)
+node(182.6, "review\nR1–R9", w=7.4)
+padlock(187.2, RAIL - 7.5, f"R6 prereg\n{R6_PRE}")
+node(191.6, "R2–R7\nresults", w=7.8)
+node(200, "R6\n10 runs", fc=INK, ec=INK, color="white", w=7.0)
+A.text(191.6, RAIL + 4.6, UPG, ha="center", va="top", fontsize=F_TINY - 0.4, color=MUTED)
+A.text(200, RAIL + 4.6, R6_RUN, ha="center", va="top", fontsize=F_TINY - 0.4, color=MUTED)
+A.text(191, 33, f"R6 decoding check\nPI-authorised, separate\nledger; all 9 models\nreported", ha="center", va="center", fontsize=F_TINY)
+A.text(191, 43.5, f"four-body set: {R6_NET} errors\nthree-body set: harms Z\nno model beats Google's\narchived decoder overall".replace("-340", "−340"),
+       ha="center", va="center", fontsize=F_TINY, color=MUTED)
+A.plot([200, 200], [RAIL - 3.2, 50.5], color=INK, lw=0.8, ls=(0, (2.5, 1.5)), zorder=2)
 
 # =============================================================================== arms (above the rail)
 
@@ -317,9 +344,10 @@ COMB = [  # (rail x, marker, text)  — LAB_NOTEBOOK Entries 002-005, audit log,
     (127.5, "narrow", "4-body bound tightened: ≤ 1.60"),
     (146.5, "ring", "H2 outliers located post hoc"),
     (155.5, "narrow", "literals: 10.752 and 4.30%"),
+    (191.6, "narrow", f"agreement guard 85% → 65% ({GUARD})"),
 ]
 COMB_Y = 80
-A.plot([6, 176], [COMB_Y, COMB_Y], color=FAINT, lw=0.5, zorder=1)
+A.plot([6, 204], [COMB_Y, COMB_Y], color=FAINT, lw=0.5, zorder=1)
 lx, last = [], -99
 for x, _, _ in COMB:
     xx = max(x, last + 3.0)
@@ -353,46 +381,47 @@ padlock(XO, 88.4)
 A.text(XO - 1.8, 89.2, "pre-reg.", ha="right", va="center", fontsize=F_TINY - 0.4, color="#9A5B00")
 A.text(XO + 1.8, 89.2, OOD_PRE, ha="left", va="center", fontsize=F_TINY - 0.4, color="#9A5B00")
 
-LY = [118, 121.6, 125.2, 128.8, 132.4]
+LY = [118, 121.4, 124.8, 128.2, 131.6, 135.0]
 
 
 def lane(y, x_look, label_sealed, label_spent):
     if x_look is None:
-        A.add_patch(Rectangle((4, y), 174, 2.6, fc="white", ec=GREY, lw=0.4, hatch="//////", zorder=2))
+        A.add_patch(Rectangle((4, y), 200, 2.6, fc="white", ec=GREY, lw=0.4, hatch="//////", zorder=2))
         A.text(6, y + 1.3, label_sealed, fontsize=F_TINY, va="center", color=INK, zorder=3,
                bbox=dict(fc="white", ec="none", pad=0.4))
         return
     A.add_patch(Rectangle((4, y), x_look - 4, 2.6, fc="white", ec=GREY, lw=0.4, hatch="//////", zorder=2))
-    A.add_patch(Rectangle((x_look, y), 178 - x_look, 2.6, fc=INK, ec=INK, lw=0.4, zorder=2))
+    A.add_patch(Rectangle((x_look, y), 204 - x_look, 2.6, fc=INK, ec=INK, lw=0.4, zorder=2))
     A.add_patch(Circle((x_look, y + 1.3), 1.3, fc="white", ec=INK, lw=0.6, zorder=4))
     A.text(6, y + 1.3, label_sealed, fontsize=F_TINY, va="center", color=INK, zorder=3,
            bbox=dict(fc="white", ec="none", pad=0.4))
     A.text(x_look + 2.2, y + 1.3, label_spent, fontsize=F_TINY, va="center", color="white", zorder=3)
 
 
-A.add_patch(Rectangle((4, LY[0]), 174, 2.6, fc="#DADADA", ec="none", zorder=2))
+A.add_patch(Rectangle((4, LY[0]), 200, 2.6, fc="#DADADA", ec="none", zorder=2))
 A.text(6, LY[0] + 1.3, f"DEV · {TIER_N['dev']} runs (50, 70 cycles) · open throughout", fontsize=F_TINY,
        va="center", color=INK, zorder=3)
 lane(LY[1], 105, f"VAL_DEV · {TIER_N['val_dev']} runs (90–150 cycles) · sealed", "looked at once, then spent")
 lane(LY[2], 146.5, f"VAULT_FINAL · {TIER_N['vault_final']} runs (170–250 cycles) · sealed", "looked at once, then spent")
 A.add_patch(Rectangle((4, LY[3]), XO - 4, 2.6, fc="white", ec=GREY, lw=0.4, hatch="//////", zorder=2))
-A.add_patch(Rectangle((XO, LY[3]), 178 - XO, 2.6, fc="#9A9A9A", ec=GREY, lw=0.4, zorder=2))
+A.add_patch(Rectangle((XO, LY[3]), 204 - XO, 2.6, fc="#9A9A9A", ec=GREY, lw=0.4, zorder=2))
 A.add_patch(Circle((XO, LY[3] + 1.3), 1.3, fc="white", ec=INK, lw=0.6, zorder=4))
 A.text(6, LY[3] + 1.3, "Sycamore 6804040 (d=5) · 72Q repetition code 13273331 (d=29) — sealed through AUDITs 1–3, "
                        "0 files; read once afterwards for the external check (outside the repository)", fontsize=F_TINY,
        va="center", color=INK, zorder=3, bbox=dict(fc="white", ec="none", pad=0.4))
-lane(LY[4], None, "72Q surface-code archives (set 1, set 2) · all logical-flip files — sealed throughout, "
-                  "0 files opened", "")
+lane(LY[4], 200, "Logical flips of the 10 distance-7 test runs — sealed through AUDITs 1–3; read for R6 under its own PI "
+                 "authorisation (outside the repository)", "")
+lane(LY[5], None, "72Q surface-code archives (set 1, set 2) — sealed throughout, 0 files opened", "")
 
 # =============================================================================== key
 for row, ks in enumerate(("PSK", "RBW")):
-    ky = 139 + row * 4.2
+    ky = 141.5 + row * 3.8
     A.text(4, ky, "Steer kind:" if row == 0 else "", fontsize=F_LAB, fontweight="bold", va="center")
     for k, x in zip(ks, (22, 74, 126)):
         lab, col = KIND[k]
         A.add_patch(Rectangle((x, ky - 0.8), 1.6, 1.6, fc=col, ec=col, lw=0.5))
         A.text(x + 2.4, ky, f"{lab} ({sum(CLS[s] == k for s in CLS)})", fontsize=F_LAB - 0.3, va="center")
-ky2 = 148.6
+ky2 = 149.6
 A.text(4, ky2, "Tags:", fontsize=F_LAB, fontweight="bold", va="center")
 A.add_patch(Rectangle((13, ky2 - 0.8), 1.6, 1.6, fc=INK, ec=INK))
 A.text(15.4, ky2, f"BLOCKING ({N_BLOCK})", fontsize=F_LAB - 0.3, va="center")
@@ -420,4 +449,4 @@ A.text(38.8, ky3, "withdrawn / narrowed after audit", fontsize=F_LAB - 0.3, va="
 A.add_patch(Circle((67, ky3), 0.8, fc="white", ec=GREY, lw=0.8))
 A.text(68.8, ky3, "descriptive only / never run", fontsize=F_LAB - 0.3, va="center")
 
-c.save("edfig1_governance")
+c.save("process_governance")

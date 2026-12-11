@@ -10,6 +10,8 @@
      8 motif classes, Pearson within-geometry r (the pre-registered quantity), plus the naive connected cumulant and
      Spearman rank correlation for the failing class (val_dev_audit2_results.json, vault_final_audit3_results.json).
   e  Post-hoc anatomy of the failure: X vs Z weights at 210 cycles, and agreement with single outlier motifs removed.
+  g  Shot-block bootstrap variance inflation, 50 and 70 cycles (r2_r4_r5_r7_upgrades_results.json: R5); the p-hat
+     intervals beside b are R3 of the same file.
   f  Circuit-forbidden (Class II) cross-basis agreement: this estimator vs the naive connected cumulant.
 
 [T12-S18](a),(b),(d): H2 failed (3/4 validation, 4/5 final test); the localisation is post hoc; threshold 10.752;
@@ -115,23 +117,30 @@ LEGEND = [
      "dashed outlines: sites singled out after the fact to explain the failure in d (post hoc, not a result)."),
     ("b)",
      "Test statistic of each frozen motif in every held-out run. All 180 cells exceed the Bonferroni threshold (16.85) "
-     "with the same sign as in development; the smallest final-test value is 281.5."),
+     "with the same sign as in development; the smallest held-out test value is 281.5. Right, what that means physically: the "
+     "fault probability of each triple (dot: median over the 10 test runs; thick bar: 95% interval of a typical "
+     "single run; thin bar: range over runs). The reference circuit model gives all ten exactly zero."),
     ("c)",
-     "Three-round hotspot statistic per final-test run against the 48-test threshold 10.752. Stabilizer 0 passes 10/10 "
-     "runs; stabilizer 26 passes 9/10 (missing at Z, 170 cycles: 9.95). Stabilizers 13 and 14 are shown for context "
+     "Three-round hotspot statistic per held-out test run against the 48-test threshold 10.752. Stabilizer 0 passes 10/10 "
+     "runs; stabilizer 26 passes 9/10 (missing at Z, 170 cycles: 9.95); their median fault probabilities are 0.000375 and 0.000219. Stabilizers 13 and 14 are shown for context "
      "only."),
     ("d)",
      "Test that X- and Z-basis experiments give the same three-body weights (agreement r ≥ 0.90, dashed line). It "
      "fails for circuit-supported spatial triples on distance 7 (thick teal): 3 of 4 validation rounds, then 4 of 5 "
-     "final-test rounds. Individual weights shift between acquisitions, although their rank order is stable (dotted, "
-     "Spearman) and the naive cumulant fails the same way (dashed). Other classes, and distance 5, stay high."),
+     "test rounds. Individual weights shift between acquisitions, although their rank order is stable (dotted, "
+     "Spearman) and the naive cumulant fails the same way (dashed). Other classes, and distance 5, mostly stay high."),
     ("e)",
-     "Post hoc only: at 210 cycles a single motif (highlighted) drives the disagreement; removing one motif restores "
-     "agreement at 190, 210 and 230 cycles but not at 250, where a cluster of stabilizers (28, 34, 35, 38; also seen in "
+     "Post hoc only: at 210 cycles a single motif (highlighted) drives the disagreement; removing one motif raises r "
+     "to 0.893, 0.974 and 0.988 at 190, 210 and 230 cycles, but this does not work at 250, where a cluster of stabilizers (28, 34, 35, 38; also seen in "
      "validation) is involved."),
     ("f)",
      "For circuit-forbidden triples this estimator keeps X/Z agreement near 0.95 while the naive connected cumulant "
      "falls to 0.70–0.81 at 210–250 cycles."),
+    ("g)",
+     "How much wider the real uncertainty is than the test assumes, from resampling blocks of whole shots on two development "
+     "runs (1 = no extra spread; tick = median, bar = middle half, cross = largest). For the top-10 triples (dots) the "
+     "median is 1.45 and 1.27; all ten stay significant after correction. The largest values (triple 3 at 50 cycles, triple 10 at 70) "
+     "do not repeat in the other run, so they are transient. The 20 circuit-supported triples sampled are worse (median about 2, up to 25): their G² overstates the evidence."),
 ]
 
 c = fs.Canvas(panel_h_mm=172, legend=LEGEND, overview=OVERVIEW,
@@ -167,13 +176,13 @@ fs.lattice_axes(L, XY)
 c.text(4, 56.5, "grey dashed: post hoc sites (not a result)", fontsize=SMALL_PT - 0.3, color=C["posthoc"])
 
 # ---------------------------------------------------------------- (b) replication heatmap
-c.label("b", 58, 1, "Frozen top-10 circuit-forbidden triples in all 18 held-out runs")
-Hb = c.ax(78, 12, 98, 34)
+c.label("b", 55, 1, "Top-10 circuit-forbidden triples in all 18 held-out runs, and how often they occur")
+Hb = c.ax(70, 12, 78, 34)
 im = Hb.imshow(G10, aspect="auto", cmap="Blues", norm=LogNorm(100, 5000), interpolation="nearest")
 for i in range(10):
     for j in range(18):
         v = G10[i, j]
-        Hb.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=SMALL_PT - 1.4,
+        Hb.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=SMALL_PT - 1.6,
                 color="white" if v > 900 else INK)
 Hb.axvline(7.5, color="white", lw=1.6)
 Hb.set_xticks(range(18))
@@ -183,11 +192,28 @@ Hb.set_yticklabels([f"triple {k + 1}" for k in range(10)], fontsize=SMALL_PT - 0
 Hb.tick_params(length=0, pad=1)
 for sp in Hb.spines.values():
     sp.set_visible(False)
-c.text(78 + 98 * 4 / 18, 9.2, "validation holdout", fontsize=SMALL_PT, ha="center", color=C["val"], fontweight="bold")
-c.text(78 + 98 * 13 / 18, 9.2, "final test", fontsize=SMALL_PT, ha="center", color=C["test"], fontweight="bold")
-c.text(78, 51.5, "basis / cycles.  Cell = G² (all ≥ 16.85; 180/180 same sign as development). Smallest final-test "
-       f"G² = {GT.min():.1f}.", fontsize=SMALL_PT, color=INK)
-cb = c.ax(150, 55.5, 26, 1.6)
+c.text(70 + 78 * 4 / 18, 9.2, "held-out validation", fontsize=SMALL_PT, ha="center", color=C["val"], fontweight="bold")
+c.text(70 + 78 * 13 / 18, 9.2, "held-out test", fontsize=SMALL_PT, ha="center", color=C["test"], fontweight="bold")
+c.text(70, 51.5, f"basis / cycles.  Cell = G² (all ≥ 16.85, same sign as development; smallest test value {GT.min():.1f})",
+       fontsize=SMALL_PT - 0.2, color=INK)
+EFF = {r["motif_idx"]: r for r in fd.up()["R3_effect_sizes"]["top10_forbidden"]}
+assert set(EFF) == set(T10)
+PH = c.ax(152, 12, 25, 34)
+for i, m in enumerate(T10):
+    e = EFF[m]
+    PH.plot([e["p_min"], e["p_max"]], [i, i], color=C["forb_l"], lw=1.0, solid_capstyle="butt", zorder=2)
+    PH.plot(e["p_med_ci95"], [i, i], color=C["forb"], lw=2.2, alpha=0.75, solid_capstyle="butt", zorder=3)
+    PH.plot(e["p_med"], i, "o", ms=3.0, mfc=C["forb"], mec="white", mew=0.4, zorder=4)
+PH.plot([0, 0], [-0.5, 9.5], color=INK, lw=0.9, zorder=3)
+PH.text(0.00004, -0.75, "model: 0", fontsize=SMALL_PT - 0.5, va="bottom", ha="left")
+PH.set_ylim(9.5, -0.5)
+PH.set_xlim(0, 0.0019)
+PH.set_xticks([0, 0.0005, 0.001, 0.0015])
+PH.set_xticklabels(["0", "0.0005", "0.001", "0.0015"], fontsize=TICK_PT - 0.6)
+PH.set_yticks([])
+PH.spines["left"].set_visible(False)
+PH.set_xlabel("fault probability", fontsize=SMALL_PT + 0.4)
+cb = c.ax(122, 56, 26, 1.6)
 import matplotlib as mpl  # noqa: E402
 
 mpl.colorbar.ColorbarBase(cb, cmap=mpl.colormaps["Blues"], norm=LogNorm(100, 5000), orientation="horizontal")
@@ -195,7 +221,7 @@ cb.tick_params(labelsize=TICK_PT - 0.8, length=1)
 cb.set_title("G²", fontsize=SMALL_PT, pad=1)
 
 # ---------------------------------------------------------------- (c) hotspots
-c.label("c", 1, 64, "Three-round hotspots, final test")
+c.label("c", 1, 64, "Three-round hotspots, held-out test")
 Hc = c.ax(11, 73, 46, 34)
 xs = np.arange(10)
 _end = sorted(((np.log10(HG[k][RUNS_T[-1]]), k) for k, _ in HOT))
@@ -249,7 +275,7 @@ for x, v in zip(xr, FAIL):
 D.axhline(0.90, color=INK, lw=0.6, ls="--", zorder=1)
 D.set_xticks(xr)
 D.set_xticklabels([r[1:] for r in ROUNDS], fontsize=TICK_PT - 0.4)
-D.set_xlabel("cycles (shaded = validation holdout, 3/4 failed; white = final test, 4/5 failed)", fontsize=SMALL_PT + 0.2)
+D.set_xlabel("cycles (shaded = validation, 3/4 failed; white = test, 4/5 failed)", fontsize=SMALL_PT + 0.2)
 D.set_ylim(0.38, 1.02)
 D.set_ylabel("X vs Z agreement r")
 D.set_xlim(-0.5, len(ROUNDS) - 0.5)
@@ -277,6 +303,7 @@ E.set_ylabel(r"weight, Z basis (×10$^{-3}$)", fontsize=SMALL_PT + 0.3)
 E.set_title("210 cycles, 120 supported triples", fontsize=SMALL_PT, pad=1.5)
 E.annotate("one motif\n(stabilizers 27, 33, 34)", (X[m594][0] * 1e3, Z[m594][0] * 1e3), xytext=(0.28, 0.80),
            textcoords="axes fraction", fontsize=SMALL_PT - 0.6, color=C["posthoc"],
+           bbox=dict(fc="white", ec="none", pad=0.2),
            arrowprops=dict(arrowstyle="-", color=C["posthoc"], lw=0.5))
 
 S = c.ax(52, 132, 24, 26)
@@ -286,7 +313,8 @@ for i, (r, m, full, drop) in enumerate(SENS + [("r250", None, R250, None)]):
     if drop is not None:
         S.plot([full, drop], [y, y], color=C["posthoc"], lw=0.7)
         S.plot(drop, y, "o", ms=3.0, mfc=C["posthoc"], mec="white", mew=0.3)
-        S.text(drop, y + 0.28, f"{drop:.3f}", fontsize=SMALL_PT - 1.0, color=C["posthoc"], ha="center")
+        S.text(drop, y + 0.28, f"{drop:.3f}", fontsize=SMALL_PT - 1.0, color=C["posthoc"], ha="center",
+               bbox=dict(fc="white", ec="none", pad=0.2))
     else:
         S.text(full + 0.05, y, "cluster, not\none motif", fontsize=SMALL_PT - 1.2, color=C["posthoc"], va="center")
     S.text(0.36, y, r[1:], fontsize=SMALL_PT - 0.4, va="center", ha="right")
@@ -298,8 +326,8 @@ S.spines["left"].set_visible(False)
 S.set_xlabel("r, all → minus one motif", fontsize=SMALL_PT + 0.1)
 
 # ---------------------------------------------------------------- (f) class II vs naive cumulant
-c.label("f", 86, 120, "Circuit-forbidden triples: this estimator vs naive cumulant (distance 7)")
-F = c.ax(96, 131, 56, 29)
+c.label("f", 86, 120, "Forbidden triples: vs naive cumulant")
+F = c.ax(96, 131, 40, 29)
 F.axvspan(-0.5, 3.5, color=C["band"], zorder=0, lw=0)
 for x in xr:
     F.plot([x, x], [CII_K[x], CII_W[x]], color=C["faint"], lw=0.8, zorder=1)
@@ -320,5 +348,39 @@ F.legend([Line2D([], [], color=C["forb"], marker="o", ms=3, lw=0.9),
          ["this estimator", "naive connected cumulant"], loc="lower left", frameon=False, fontsize=SMALL_PT - 0.4)
 assert [round(v, 2) for v in CII_W[6:]] == [0.95, 0.95, 0.95]
 assert (round(CII_K[6:].min(), 2), round(CII_K[6:].max(), 2)) == (0.7, 0.81)
+
+# ---------------------------------------------------------------- (g) shot-block bootstrap variance inflation
+c.label("g", 139, 120, "Bootstrap variance inflation")
+VIF = fd.up()["R5_local_null_and_bootstrap"]["shot_block_bootstrap_vif"]
+V = c.ax(154, 131, 24, 29)
+GRP = [("top10_forb", "top-10\nforbidden", C["forb"]), ("supp_b1_b2", "circuit-\nsupported", C["supp"]),
+       ("a1_temporal", "same check,\n3 rounds", C["hot"]), ("c_ctrl", "distant\ncontrols", C["ctrl"])]
+for i, (g, lab, col) in enumerate(GRP):
+    y0 = 3 - i
+    for run, dy in (("d7_X_r50", 0.18), ("d7_X_r70", -0.18)):
+        s = VIF[run]["groups"][g]
+        y = y0 + dy
+        V.plot(s["iqr_vif"], [y, y], color=col, lw=3.0, alpha=0.45, solid_capstyle="butt", zorder=2)
+        V.plot([s["median_vif"]] * 2, [y - 0.14, y + 0.14], color=INK, lw=1.0, zorder=4)
+        if g == "top10_forb":
+            vv = [(m["motif_idx"], m["vif"]) for m in VIF[run]["top10_motifs"]]
+            V.plot([x for _, x in vv], [y] * len(vv), "o", ms=2.0, mfc=col, mec="white", mew=0.2, zorder=5)
+            mi, mx_ = max(vv, key=lambda t: t[1])
+            V.text(mx_ * 1.15, y, f"triple {T10.index(mi) + 1}", fontsize=SMALL_PT - 0.9, color=col, va="center")
+        else:
+            V.plot(s["max_vif"], y, "x", ms=2.6, color=col, mew=0.7, zorder=3)
+    V.text(-0.04, y0, lab, transform=V.get_yaxis_transform(), ha="right", va="center", fontsize=SMALL_PT - 0.6,
+           color=col if col != C["ctrl"] else MUTED, linespacing=0.95)
+assert [T10.index(785) + 1, T10.index(908) + 1] == [3, 10]
+V.axvline(1, color=MUTED, lw=0.5, ls=(0, (2, 2)), zorder=1)
+V.set_xscale("log")
+V.set_xlim(0.6, 40)
+V.set_xticks([1, 3, 10, 30])
+V.set_xticklabels(["1", "3", "10", "30"])
+V.set_ylim(-0.6, 3.6)
+V.set_yticks([])
+V.spines["left"].set_visible(False)
+V.set_xlabel("variance inflation (×)", fontsize=SMALL_PT + 0.4)
+V.text(0.0, 1.02, "upper: 50 cycles; lower: 70", transform=V.transAxes, fontsize=SMALL_PT - 0.6, color=MUTED, va="bottom")
 
 c.save("fig4_replication_and_failure")

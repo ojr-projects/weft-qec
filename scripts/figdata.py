@@ -55,6 +55,18 @@ def ood():
     return load("results/external_ood_transfer_results.json")
 
 
+@lru_cache(None)
+def up():
+    """Field-baseline, effect-size, local-null, bootstrap and burst-sweep results (2026-12-11)."""
+    return load("results/r2_r4_r5_r7_upgrades_results.json")
+
+
+@lru_cache(None)
+def dec():
+    """Out-of-sample logical decoding results (2026-12-11)."""
+    return load("results/r6_decoding_validation_results.json")
+
+
 SYC, R72 = "cohort_a_sycamore_d5", "cohort_b_willow72_rep29"
 OOD_EST = ["strat_1s_w0", "unstrat_1s_w0", "pooled_dmw_w0", "strat_dmw_w0"]
 
@@ -276,7 +288,45 @@ def assert_literals():
     rl =vf()["results"]["decoder_prior_characterization_vs_RL_DEM"]["top10_rl_rep"]
     assert all(rl[f"Z/{r}"]["n_same_sign"] == 4 for r in TEST_ROUNDS)
     assert_ood_literals()
+    assert_upgrade_literals()
+    assert_decoding_literals()
     return True
+
+
+def assert_upgrade_literals():
+    u = up()
+    ln = u["R5_local_null_and_bootstrap"]["pairwise_local_null"]["overall_6180"]
+    assert {k: (v["n"], v["bonf_hits"]) for k, v in ln.items()} == {
+        "strat_lrt": (6180, 0), "unstrat_lrt": (6180, 0), "pooled_dmw": (6180, 8), "strat_dmw": (6180, 38),
+        "arms_alg4": (6180, 12)}
+    r2 = u["R2_field_baseline"]
+    dv = r2["dev_d7_controls_600"]["arms_alg4"]
+    assert (dv["n"], dv["bonf_hits"], dv["mean_g2"]) == (600, 1, 1.8085)
+    assert [r2[k]["arms_alg4"]["bonf_hits"] for k in ("sycamore_d5_controls_2000", "willow72_all_win_controls_800",
+                                                      "willow72_w1_c500_controls_800")] == [197, 2, 9]
+    sw = u["R7_burst_fraction_sweep"]
+    assert [r["burst_shot_frac"] for r in sw] == [0.0, 0.0001, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02]
+    assert all(r["strat_lrt"]["bonf_hits"] == 0 for r in sw)
+    assert [r["strat_lrt"]["n"] for r in sw] == [200] + [600] * 7  # NB: the un-injected level has 200 controls
+    q = u["R3_effect_sizes"]["h3_r170_order4"]
+    assert [round(q[f"{b}/r170"]["d1_plaquettes_25"]["mean_p_hw"], 5) for b in "XZ"] == [0.00527, 0.00505]
+    assert [round(q[f"{b}/r170"]["b2_enclosing_quads_9"]["mean_p_hw"], 6) for b in "XZ"] == [0.000225, 0.00019]
+    v = u["R5_local_null_and_bootstrap"]["shot_block_bootstrap_vif"]
+    assert [round(v[k]["groups"]["top10_forb"]["median_vif"], 2) for k in ("d7_X_r50", "d7_X_r70")] == [1.45, 1.27]
+    assert min(m["g2_boot_adj"] for k in v for m in v[k]["top10_motifs"]) > 16.85
+
+
+def assert_decoding_literals():
+    d = dec()
+    a = d["overall_summary"]["arms"]
+    assert len(a) == 9 and len(d["runs"]) == 10 and all(r["shots"] == 50000 for r in d["runs"].values())
+    tot = {k: sum(r["arms"][k]["errors"] for r in d["runs"].values()) for k in a}
+    assert (tot["base_si1000"], tot["base_rl"], tot["base_pij"], tot["pij_plus_weft_o4_a4"]) == \
+        (153864, 149148, 147291, 146951)
+    assert min(tot, key=tot.get) == "pij_plus_weft_o4_a4"
+    p = a["pij_plus_weft_o4_a4"]["vs_base_pij"]
+    assert p["net_delta_errors"] == -340 and abs(p["p_mcnemar"] - 1.85e-4) < 1e-6
+    assert a["rl_plus_weft_o4_a4"]["vs_base_rl"]["net_delta_errors"] == -267
 
 
 assert_literals()

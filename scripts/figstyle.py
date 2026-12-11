@@ -9,10 +9,11 @@ docs/MANUSCRIPT_PROTOCOL.md §§2.3.4 and 2.4.1 (balanced line breaking, §2.4.3
 Typography: sans-serif (Arial, falling back to Liberation Sans / DejaVu Sans), 5-7 pt
 text, 8 pt bold lowercase panel letters, no background gridlines.
 
-Semantic colour (bound across Figures 1-4; colour-blind safe, Wong 2011 based):
+Semantic colour (bound across Figures 1-6; colour-blind safe, Wong 2011 based):
   METHOD   stratified profile likelihood-ratio test (this work)   deep purple
   POOLW    pooled delta-method Wald                                amber
   FINEW    fine-stratified delta-method Wald                       vermilion
+  ARMS     published moment-inversion z-test (Arms et al.)         sky blue
   OTHER    other failing baselines                                 slate grey
   SUPP     circuit-supported motifs (expected Y-error structure)   teal-green
   FORB     circuit-forbidden motifs (not in the circuit model)     blue
@@ -113,6 +114,7 @@ C = {
     "method_l": "#B2ABD2",
     "poolw": "#E69F00",        # pooled delta-method Wald
     "finew": "#D55E00",        # fine-stratified delta-method Wald
+    "arms": "#56B4E9",         # published moment-inversion z-test (Arms et al. Alg. 4)
     "other": "#7F8C99",        # other failing baselines
     "supp": "#009E73",         # circuit-supported
     "supp_l": "#9ED9C5",
@@ -228,7 +230,7 @@ class Canvas:
 
     def __init__(self, panel_h_mm: float, legend: list[tuple[str, str]], title: str, overview: str | None = None,
                  width_mm: float = FIG_W_MM, legend_gap_mm: float = 3.0, margin_mm: float = 4.0):
-        assert title.startswith(("Fig. ", "Extended Data Fig. ")) and " | " in title and title.endswith("."), title
+        assert title.startswith(("Fig. ", "Extended Data Fig. ", "Repository Process Diagram")) and " | " in title and title.endswith("."), title
         for lab, body in legend:
             assert lab.endswith(")") and len(lab) <= 6 and not body.startswith(" "), lab
         self.w = width_mm

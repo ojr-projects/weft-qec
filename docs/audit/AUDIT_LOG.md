@@ -37,3 +37,18 @@
 - **Template issues flagged, not edited:** `docs/templates/MANUSCRIPT_PREAMBLE.tex` names Latin Modern by family (`\setmainfont{Latin Modern Roman}`), which tectonic cannot resolve, and loads `amssymb` after `unicode-math` (`\eth` clash). The build script patches both at build time.
 - **Checks:** `verify_promotion_integrity.py` 21/21, 0 sealed-vault files.
 
+---
+
+## M2/M6.5-OPUS-2 — R1–R9 figure regeneration and PDF rebuild (2026-12-11, base `a3bb8b5`)
+
+- **Figures:** Figs 1–5 updated from `results/r2_r4_r5_r7_upgrades_results.json`; Fig. 6 built from `results/r6_decoding_validation_results.json`; `edfig1_governance` replaced by repository-only `process_governance`, with the 11 December leg. Legend numbers are asserted at build time.
+- **PDF:** 32 pages, 6 figures, 14 tables; full lint gate passing; every page inspected.
+- **Build script:** m{} note column; assertions against p{} columns and the process diagram; TeX backslashes kept in table cells (Table 4 header read "epsilon"); fairer column widths; last three rows of a wrapped table (five rows or more) kept together; note height reserved so continuation pages keep their header.
+- **Draft edits:** archived-decoder comparison stated in Results 2.6; 200 controls at the 0% burst level; circuit-supported variance inflation added; callouts for Figs 1g, 3d, 4g and 6a–d; Table 4 note reworded.
+- **Open points for the PI:**
+  1. Google's archived predictions have a lower logical error rate (0.2889) than all nine arms (best 0.2939), and agree with our decoder on 77–84% of shots for the same RL DEM. The Abstract and Conclusion do not say so.
+  2. The R6 agreement guard was pre-registered at 85% (`901a655`) and lowered to 65% before results (`c42a800`); this is not in LAB_NOTEBOOK or the draft.
+  3. R6 named no primary arm, and its p-values are uncorrected. The −340 result survives Bonferroni over six comparisons; the X-basis p = 0.012 does not.
+  4. Stratified LRT family-wise error is 3/25 = 0.12 on the Arms drift-and-burst subset, outside the quoted 0.00–0.06.
+  5. The 6,180 "local" null tests include 1,000 distant controls; this work's body rate there is 6.15%, against 5.24% unstratified.
+- **Checks:** `verify_promotion_integrity.py` 21/21, 0 sealed-vault files.
